@@ -4,7 +4,7 @@ import type { TeamMember } from "@/lib/content-schema";
 const people: [string, string, string][] = [
   ["masuma-aktar", "Masuma Aktar", "Founder & Managing Director"],
   ["md-habibul-hasan", "Md Habibul Hasan", "CEO & Co-Founder"],
-  ["anindya-sarker", "Anindya Sarker", "Marketing Manager"],
+  ["mamun", "Mamun", "Marketing Manager"],
   ["kohinoor-akter", "Kohinoor Akter", "Sr. Executive, HR & Admin"],
   ["md-joynal-abedin", "Md. Joynal Abedin", "Sr. Executive, Accounts"],
 ];
