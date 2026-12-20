@@ -15,7 +15,7 @@ export function Footer() {
       <div className="container-site pt-[80px] lg:pt-[100px]">
         <div className="grid gap-10 pb-[60px] sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:pb-[80px]">
           <div className="lg:col-span-4">
-            <Logo tone="light" />
+            <Logo />
             <p className="mt-6 max-w-[400px] text-white/85">{site.footer.blurb}</p>
             <ul className="mt-7 flex flex-wrap gap-2.5">
               {site.socials.map((s) => (
@@ -48,7 +48,7 @@ export function Footer() {
           />
 
           <div className="lg:col-span-3 lg:col-start-10">
-            <h2 className="text-xl font-semibold text-theme">Contact Info</h2>
+            <h2 className="text-xl font-semibold text-theme-ink">Contact Info</h2>
             <ul className="mt-6 space-y-4 font-heading font-medium text-white">
               <li className="flex items-start gap-3">
                 <MapPin aria-hidden className="mt-1 size-5 shrink-0" />
@@ -56,7 +56,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3">
                 <Mail aria-hidden className="size-5 shrink-0" />
-                <a href={`mailto:${site.email}`} className="break-all hover:text-theme">
+                <a href={`mailto:${site.email}`} className="break-all hover:text-theme-ink">
                   {site.email}
                 </a>
               </li>
@@ -66,7 +66,7 @@ export function Footer() {
               ].map(([label, href]) => (
                 <li key={href} className="flex items-center gap-3">
                   <Phone aria-hidden className="size-5 shrink-0" />
-                  <a href={href} className="hover:text-theme">
+                  <a href={href} className="hover:text-theme-ink">
                     {label}
                   </a>
                 </li>
@@ -77,13 +77,13 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-line-dark py-8 text-center md:flex-row md:text-left">
           <p>
-            © {year} <span className="text-theme">{site.name}</span>. All rights reserved.
+            © {year} <span className="text-theme-ink">{site.name}</span>. All rights reserved.
           </p>
           <ul className="flex items-center gap-4">
             {site.footer.legal.map((l, i) => (
               <li key={l.href} className="flex items-center gap-4">
                 {i > 0 && <span aria-hidden className="h-3.5 w-px bg-white/30" />}
-                <Link href={l.href} className="hover:text-theme">
+                <Link href={l.href} className="hover:text-theme-ink">
                   {l.label}
                 </Link>
               </li>
@@ -108,7 +108,7 @@ function FooterLinks({
 }) {
   return (
     <nav aria-labelledby={id} className={className}>
-      <h2 id={id} className="text-xl font-semibold text-theme">
+      <h2 id={id} className="text-xl font-semibold text-theme-ink">
         {title}
       </h2>
       <ul className="mt-6 space-y-3.5">
@@ -116,11 +116,11 @@ function FooterLinks({
           <li key={l.href}>
             <Link
               href={l.href}
-              className="group inline-flex items-center gap-3 font-heading font-medium text-white transition-colors hover:text-theme"
+              className="group inline-flex items-center gap-3 font-heading font-medium text-white transition-colors hover:text-theme-ink"
             >
               <ArrowUpRight
                 aria-hidden
-                className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-theme"
+                className="size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-theme-ink"
               />
               {l.label}
             </Link>

@@ -64,7 +64,7 @@ export default async function TeamMemberPage({ params }: Params) {
               <p className="mt-5">{member.bio}</p>
               <ul className="mt-8 space-y-4 border-y border-line-light py-6">
                 <li className="flex items-center gap-4">
-                  <span className="grid size-12 place-items-center rounded-full bg-surface text-theme">
+                  <span className="grid size-12 place-items-center rounded-full bg-surface text-theme-ink">
                     <Phone aria-hidden className="size-5" />
                   </span>
                   <span>
@@ -73,7 +73,7 @@ export default async function TeamMemberPage({ params }: Params) {
                   </span>
                 </li>
                 <li className="flex items-center gap-4">
-                  <span className="grid size-12 place-items-center rounded-full bg-surface text-theme">
+                  <span className="grid size-12 place-items-center rounded-full bg-surface text-theme-ink">
                     <Mail aria-hidden className="size-5" />
                   </span>
                   <span>

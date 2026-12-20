@@ -32,7 +32,7 @@ export function Breadcrumb({ title, trail }: { title: string; trail: Crumb[] }) 
                       href={c.href}
                       className="inline-flex items-center gap-1.5 hover:text-theme-strong"
                     >
-                      {i === 0 && <House aria-hidden className="size-4 text-theme" />}
+                      {i === 0 && <House aria-hidden className="size-4 text-theme-ink" />}
                       {c.label}
                     </Link>
                   )}

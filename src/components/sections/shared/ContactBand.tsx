@@ -24,11 +24,11 @@ export function ContactBand({
               >
                 <p className="font-heading text-xl font-semibold text-white">{office.city}</p>
                 <p className="mt-3 flex items-start gap-2.5 text-white/80">
-                  <MapPin aria-hidden className="mt-1 size-4 shrink-0 text-theme" />
+                  <MapPin aria-hidden className="mt-1 size-4 shrink-0 text-theme-ink" />
                   {office.address}
                 </p>
                 <p className="mt-1.5 flex items-center gap-2.5 text-white/80">
-                  <Phone aria-hidden className="size-4 shrink-0 text-theme" />
+                  <Phone aria-hidden className="size-4 shrink-0 text-theme-ink" />
                   {office.phone}
                 </p>
               </li>

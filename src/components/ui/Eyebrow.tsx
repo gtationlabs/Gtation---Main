@@ -26,7 +26,7 @@ export function Eyebrow({
         className,
       )}
     >
-      <Settings aria-hidden className="size-3.5 text-theme" strokeWidth={2.5} />
+      <Settings aria-hidden className="size-3.5 text-theme-ink" strokeWidth={2.5} />
       <span className="opacity-90">{children}</span>
     </p>
   );

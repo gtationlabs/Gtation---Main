@@ -4,24 +4,24 @@ import { SocialIcon } from "@/components/ui/SocialIcon";
 
 export function HeaderTopBar() {
   return (
-    <div className="hidden border-b border-line-light bg-ink xl:block">
+    <div className="dark-island hidden border-b border-line-light bg-ink xl:block">
       <div className="flex items-center justify-between px-[30px] py-2.5 text-[15px] text-text">
         <ul className="flex items-center gap-5">
           <li className="flex items-center gap-1.5">
-            <MapPin aria-hidden className="size-4 text-theme" />
+            <MapPin aria-hidden className="size-4 text-theme-ink" />
             {site.address}
           </li>
           <li aria-hidden className="h-3.5 w-px bg-white/20" />
           <li>
             <a href={`mailto:${site.email}`} className="flex items-center gap-1.5 hover:opacity-80">
-              <Mail aria-hidden className="size-4 text-theme" />
+              <Mail aria-hidden className="size-4 text-theme-ink" />
               {site.email}
             </a>
           </li>
         </ul>
         <div className="flex items-center gap-5">
           <span className="flex items-center gap-1.5">
-            <Clock aria-hidden className="size-4 text-theme" />
+            <Clock aria-hidden className="size-4 text-theme-ink" />
             {site.hours}
           </span>
           <ul className="flex items-center gap-3.5">

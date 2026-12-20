@@ -8,7 +8,7 @@ export function SidebarCTA({ title = "Let's bring digital ideas to life." }: { t
       <p className="font-heading text-[28px] leading-[1.25] font-semibold text-white">{title}</p>
       <a
         href={site.phoneHref}
-        className="mt-6 inline-flex items-center gap-3 font-heading text-lg font-semibold text-white hover:text-theme"
+        className="mt-6 inline-flex items-center gap-3 font-heading text-lg font-semibold text-white hover:text-theme-ink"
       >
         <span className="grid size-11 place-items-center rounded-full bg-theme text-on-theme">
           <Phone aria-hidden className="size-5" />

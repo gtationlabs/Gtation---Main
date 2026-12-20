@@ -42,7 +42,7 @@ export function SectionTitle({
       {muted && (
         <>
           {" "}
-          <span className="text-theme">{muted}</span>
+          <span className="text-theme-ink">{muted}</span>
         </>
       )}
     </Heading>

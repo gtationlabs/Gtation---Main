@@ -21,7 +21,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         "backdrop:bg-black/70",
       )}
     >
-      <div className="bg-ink py-16 sm:py-20">
+      <div className="dark-island bg-ink py-16 sm:py-20">
         <div className="relative container-site">
           <button
             type="button"

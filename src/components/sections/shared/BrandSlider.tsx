@@ -37,7 +37,7 @@ export function BrandSlider({ logos, className }: { logos: ClientLogo[]; classNa
                 width={200}
                 height={40}
                 unoptimized
-                className="h-10 w-auto opacity-60 brightness-0 invert transition duration-300 group-hover:opacity-100"
+                className="h-10 w-auto opacity-60 brightness-0 invert transition light:invert-0 light:opacity-50 duration-300 group-hover:opacity-100"
               />
             </div>
           </SwiperSlide>

@@ -24,7 +24,7 @@ function Row({ items, reverse }: { items: Integration[]; reverse?: boolean }) {
             aria-hidden={i >= items.length || undefined}
             className="flex size-[120px] shrink-0 flex-col items-center justify-center gap-2 rounded-sm border border-white/10 bg-white/[0.06] text-white backdrop-blur-md"
           >
-            <IntegrationIcon name={item.icon} className="size-8 text-theme" />
+            <IntegrationIcon name={item.icon} className="size-8 text-theme-ink" />
             <span className="px-2 text-center text-xs text-white/70">{item.name}</span>
           </li>
         ))}

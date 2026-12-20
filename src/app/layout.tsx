@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { bodyFont, headingFont } from "@/lib/fonts";
 import { validateContent } from "@/lib/validate-content";
 import { site } from "@/content/site";
+import { THEME_COLOR, themeInitScript } from "@/lib/theme";
 import "@/styles/globals.css";
 
 validateContent();
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0F0D",
+  themeColor: THEME_COLOR.light,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -44,7 +45,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="en"
       suppressHydrationWarning
       className={`${headingFont.variable} ${bodyFont.variable}`}
+      data-theme="light"
     >
+      <head>
+        {/* Applies the saved theme before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         {children}
         {process.env.VERCEL && <Analytics />}

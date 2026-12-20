@@ -43,7 +43,7 @@ export function ProjectPanels({
                   <h3 className="text-[30px] leading-[1.1] font-semibold md:text-[50px] lg:text-[60px] 2xl:text-[80px]">
                     <Link
                       href={href}
-                      className="bg-[linear-gradient(var(--theme),var(--theme))] bg-[length:0%_2px] bg-[position:0_95%] bg-no-repeat transition-[background-size,color] duration-500 hover:bg-[length:100%_2px] hover:text-theme"
+                      className="bg-[linear-gradient(var(--theme),var(--theme))] bg-[length:0%_2px] bg-[position:0_95%] bg-no-repeat transition-[background-size,color] duration-500 hover:bg-[length:100%_2px] hover:text-theme-ink"
                     >
                       {project.title}
                     </Link>

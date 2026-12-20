@@ -183,7 +183,7 @@ export function ContactForm({
             </select>
             <ChevronDown
               aria-hidden
-              className="pointer-events-none absolute top-1/2 right-5 size-4 -translate-y-1/2 text-theme"
+              className="pointer-events-none absolute top-1/2 right-5 size-4 -translate-y-1/2 text-theme-ink"
             />
           </div>
         </div>

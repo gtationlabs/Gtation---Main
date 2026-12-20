@@ -40,7 +40,7 @@ export function BlogSidebar({ query }: { query?: string }) {
                 className="flex items-center justify-between rounded-sm bg-bg px-5 py-3.5 font-heading font-semibold text-header transition-colors hover:bg-ink hover:text-white"
               >
                 <span className="flex items-center gap-2">
-                  <ChevronRight aria-hidden className="size-4 text-theme" />
+                  <ChevronRight aria-hidden className="size-4 text-theme-ink" />
                   {c.name}
                 </span>
                 <span className="tabular">({String(c.count).padStart(2, "0")})</span>

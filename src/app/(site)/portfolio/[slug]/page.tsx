@@ -98,7 +98,7 @@ export default async function ProjectDetailPage({ params }: Params) {
                       value={r.value}
                       suffix={r.suffix}
                       label={r.label}
-                      valueClassName="text-theme text-[56px]"
+                      valueClassName="text-theme-ink text-[56px]"
                       labelClassName="font-heading font-semibold text-header"
                     />
                   </li>

@@ -38,7 +38,7 @@ export function About() {
               suffix={about.stat.suffix}
               label={about.stat.label}
               className="min-w-[260px] 2xl:mt-[30px]"
-              valueClassName="text-theme text-[80px] 2xl:text-[134px]"
+              valueClassName="text-theme-ink text-[80px] 2xl:text-[134px]"
               labelClassName="font-heading text-lg font-semibold text-header max-w-[230px] leading-[1.56]"
             />
             <Reveal className="rounded-sm bg-surface p-[30px] 2xl:mt-[30px]">

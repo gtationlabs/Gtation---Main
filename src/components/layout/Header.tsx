@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 import { Offcanvas } from "./Offcanvas";
 import { SearchOverlay } from "./SearchOverlay";
+import { ThemeToggle } from "./ThemeToggle";
 
 const STICKY_AFTER = 200;
 
@@ -50,7 +51,7 @@ export function Header({ nav, topBar }: { nav: NavItem[]; topBar?: React.ReactNo
           )}
         >
           <div className="flex items-center justify-between gap-6 px-4 py-2.5 sm:px-[30px]">
-            <Logo tone="light" />
+            <Logo />
 
             <nav aria-label="Main" className="hidden xl:block">
               <ul className="flex items-center gap-[22px] 2xl:gap-[34px] 3xl:gap-[44px]">
@@ -62,25 +63,25 @@ export function Header({ nav, topBar }: { nav: NavItem[]; topBar?: React.ReactNo
                       className={cn(
                         "inline-flex items-center gap-1 py-5 text-base font-semibold whitespace-nowrap capitalize transition-colors",
                         isActive(item)
-                          ? "text-theme"
+                          ? "text-theme-ink"
                           : sticky
-                            ? "text-header hover:text-theme"
-                            : "text-white/70 hover:text-theme",
+                            ? "text-header hover:text-theme-ink"
+                            : "text-white/70 hover:text-theme-ink",
                       )}
                     >
                       {item.label}
                       {item.children && <ChevronDown aria-hidden className="size-3.5" />}
                     </Link>
                     {item.children && (
-                      <ul className="invisible absolute top-[115%] left-0 z-50 min-w-[280px] translate-y-[-10px] rounded-sm border-t-[4px] border-theme bg-ink py-3 opacity-0 shadow-[0_4px_10px_rgba(0,0,0,0.1)] transition-all duration-300 group-focus-within:visible group-focus-within:top-full group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:top-full group-hover:translate-y-0 group-hover:opacity-100">
+                      <ul className="dark-island invisible absolute top-[115%] left-0 z-50 min-w-[280px] translate-y-[-10px] rounded-sm border-t-[4px] border-theme bg-ink py-3 opacity-0 shadow-[0_4px_10px_rgba(0,0,0,0.1)] transition-all duration-300 group-focus-within:visible group-focus-within:top-full group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:top-full group-hover:translate-y-0 group-hover:opacity-100">
                         {item.children.map((child) => (
                           <li key={child.href + child.label}>
                             <Link
                               href={child.href}
                               aria-current={matches(child.href) ? "page" : undefined}
                               className={cn(
-                                "block px-[25px] py-[11px] text-base leading-snug font-semibold transition-colors hover:bg-white/5 hover:text-theme",
-                                matches(child.href) ? "text-theme" : "text-header",
+                                "block px-[25px] py-[11px] text-base leading-snug font-semibold transition-colors hover:bg-white/5 hover:text-theme-ink",
+                                matches(child.href) ? "text-theme-ink" : "text-header",
                               )}
                             >
                               {child.label}
@@ -91,16 +92,20 @@ export function Header({ nav, topBar }: { nav: NavItem[]; topBar?: React.ReactNo
                     )}
                   </li>
                 ))}
+                <li className="flex items-center">
+                  <ThemeToggle className={sticky ? "text-header" : "text-white"} />
+                </li>
               </ul>
             </nav>
 
-            <div className="flex items-center gap-4 2xl:gap-6">
+            <div className="flex items-center gap-2 sm:gap-4 2xl:gap-6">
+              <ThemeToggle className={cn("xl:hidden", sticky ? "text-header" : "text-white")} />
               <button
                 type="button"
                 aria-label="Open search"
                 onClick={() => setSearchOpen(true)}
                 className={cn(
-                  "grid size-10 place-items-center rounded-full transition-colors hover:text-theme",
+                  "grid size-10 place-items-center rounded-full transition-colors hover:text-theme-ink",
                   sticky ? "text-header" : "text-white",
                 )}
               >

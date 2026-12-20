@@ -80,7 +80,7 @@ export default async function SearchPage({ searchParams }: Props) {
                   <li key={hit.href}>
                     <Link
                       href={hit.href}
-                      className="group flex items-start justify-between gap-6 rounded-md bg-surface p-6 transition-colors hover:bg-white/70"
+                      className="group flex items-start justify-between gap-6 rounded-md bg-surface p-6 transition-colors hover:bg-white/70 light:hover:bg-bg"
                     >
                       <span>
                         {hit.meta && (

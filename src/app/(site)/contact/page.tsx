@@ -75,7 +75,7 @@ export default async function ContactPage({ searchParams }: Props) {
               title={`Map showing ${site.name}, ${site.address}`}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              className="size-full min-h-[360px] border-0 [filter:invert(0.9)_hue-rotate(180deg)_saturate(0.6)]"
+              className="size-full min-h-[360px] border-0 [filter:invert(0.9)_hue-rotate(180deg)_saturate(0.6)] light:[filter:none]"
             />
           </div>
           <div className="rounded-md bg-surface p-6 sm:p-10">

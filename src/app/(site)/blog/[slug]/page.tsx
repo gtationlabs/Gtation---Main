@@ -68,15 +68,15 @@ export default async function BlogPostPage({ params }: Params) {
             />
             <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <li className="flex items-center gap-1.5">
-                <CalendarDays aria-hidden className="size-4 text-theme" />
+                <CalendarDays aria-hidden className="size-4 text-theme-ink" />
                 <time dateTime={post.date}>{formatPostDate(post.date)}</time>
               </li>
               <li className="flex items-center gap-1.5">
-                <UserRound aria-hidden className="size-4 text-theme" />
+                <UserRound aria-hidden className="size-4 text-theme-ink" />
                 {post.author}
               </li>
               <li className="flex items-center gap-1.5">
-                <Tag aria-hidden className="size-4 text-theme" />
+                <Tag aria-hidden className="size-4 text-theme-ink" />
                 <Link
                   href={`/blog?category=${encodeURIComponent(post.category)}`}
                   className="hover:text-theme-strong"
@@ -85,7 +85,7 @@ export default async function BlogPostPage({ params }: Params) {
                 </Link>
               </li>
               <li className="flex items-center gap-1.5">
-                <Clock aria-hidden className="size-4 text-theme" />
+                <Clock aria-hidden className="size-4 text-theme-ink" />
                 {post.readingMinutes} min read
               </li>
             </ul>
@@ -132,7 +132,7 @@ export default async function BlogPostPage({ params }: Params) {
               {older ? (
                 <Link href={`/blog/${older.slug}`} className="group rounded-md bg-surface p-6">
                   <span className="flex items-center gap-2 text-sm">
-                    <ArrowLeft aria-hidden className="size-4 text-theme" /> Previous post
+                    <ArrowLeft aria-hidden className="size-4 text-theme-ink" /> Previous post
                   </span>
                   <span className="mt-2 block font-heading font-semibold text-header group-hover:text-theme-strong">
                     {older.title}
@@ -147,7 +147,7 @@ export default async function BlogPostPage({ params }: Params) {
                   className="group rounded-md bg-surface p-6 sm:text-right"
                 >
                   <span className="flex items-center gap-2 text-sm sm:justify-end">
-                    Next post <ArrowRight aria-hidden className="size-4 text-theme" />
+                    Next post <ArrowRight aria-hidden className="size-4 text-theme-ink" />
                   </span>
                   <span className="mt-2 block font-heading font-semibold text-header group-hover:text-theme-strong">
                     {newer.title}

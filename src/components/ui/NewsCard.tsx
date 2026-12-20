@@ -22,11 +22,11 @@ export function NewsCard({ post }: { post: PostMeta }) {
       <div className="flex flex-1 flex-col p-5">
         <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
           <li className="flex items-center gap-1.5">
-            <CalendarDays aria-hidden className="size-4 text-theme" />
+            <CalendarDays aria-hidden className="size-4 text-theme-ink" />
             <time dateTime={post.date}>{formatPostDate(post.date)}</time>
           </li>
           <li className="flex items-center gap-1.5">
-            <Tag aria-hidden className="size-4 text-theme" />
+            <Tag aria-hidden className="size-4 text-theme-ink" />
             {post.category}
           </li>
         </ul>
