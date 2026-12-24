@@ -9,7 +9,7 @@ import sharp from "sharp";
  * Uploads never reach the bucket raw: every raster image is
  * resized (max 1920px wide) and re-encoded as WebP with sharp
  * first, so a 4 MB phone photo lands as roughly 150–350 KB and
- * pages stay fast. SVG logos pass through untouched (vector).
+ * pages stay fast. SVG logos stay vector but are sanitized.
  *
  * The service role key stays on the server; the bucket itself is
  * public-read so website images load without signed URLs.
@@ -61,13 +61,41 @@ export type ProcessedImage = {
   originalSize: number;
 };
 
-/** Compress an uploaded image for fast loading. SVG passes through. */
+/**
+ * Strip active content from an uploaded SVG before it reaches the
+ * public bucket: scripts, foreignObject, event-handler attributes,
+ * javascript:/data:text/html links and external <use> references.
+ * Logos are vector artwork; none of that belongs in one. This is a
+ * conservative regex pass, not a full XML parser — combined with
+ * serving from the storage domain and <img> rendering it removes
+ * the practical script-execution paths.
+ */
+export function sanitizeSvg(svg: string): string {
+  return svg
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<script[^>]*\/?>/gi, "")
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, "")
+    .replace(/<foreignObject[^>]*\/?>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(
+      /\s(?:href|xlink:href)\s*=\s*("|')\s*(?:javascript:|data:text\/html)[\s\S]*?\1/gi,
+      "",
+    )
+    .replace(/<use[^>]*\shref\s*=\s*("|')https?:[\s\S]*?\1[^>]*\/?>/gi, "");
+}
+
+/** Compress an uploaded image for fast loading. SVG is sanitized. */
 export async function processImage(file: File): Promise<ProcessedImage> {
   const original = Buffer.from(await file.arrayBuffer());
 
   if (file.type === "image/svg+xml") {
+    const text = original.toString("utf8");
+    if (!/<svg[\s>]/i.test(text)) {
+      throw new Error(`${file.name}: not a valid SVG file.`);
+    }
+    const sanitized = Buffer.from(sanitizeSvg(text), "utf8");
     return {
-      buffer: original,
+      buffer: sanitized,
       contentType: "image/svg+xml",
       extension: "svg",
       width: null,

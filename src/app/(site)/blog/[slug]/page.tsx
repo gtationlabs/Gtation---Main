@@ -23,7 +23,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const posts = await getSiteBlogPosts();
-  const post = posts.find((p) => p.slug === (await params).slug);
+  const { slug } = await params;
+  const post = posts.find((p) => p.slug === slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -41,7 +42,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Params) {
   const posts = await getSiteBlogPosts();
-  const post = posts.find((p) => p.slug === (await params).slug);
+  const { slug } = await params;
+  const post = posts.find((p) => p.slug === slug);
   if (!post) notFound();
   const href = `/blog/${post.slug}`;
   const index = posts.findIndex((p) => p.slug === post.slug);
@@ -94,7 +96,8 @@ export default async function BlogPostPage({ params }: Params) {
             </ul>
             <h2 className="mt-4 text-[32px] sm:text-[40px]">{post.title}</h2>
             <div className="prose-gt mt-6">
-              <MDXRemote source={post.content} />
+              {/* blockJS: admin-written posts are markdown, never executable JS expressions. */}
+              <MDXRemote source={post.content} options={{ blockJS: true }} />
             </div>
 
             <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-y border-line-light py-6">

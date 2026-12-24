@@ -178,7 +178,7 @@ export default async function AdminBlogPage({
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Link>
-                        <form action={deleteBlogPost}>
+                        <form action={deleteBlogPost} data-confirm="Delete this blog post? This cannot be undone.">
                           <input type="hidden" name="id" value={post.id} />
                           <button
                             type="submit"

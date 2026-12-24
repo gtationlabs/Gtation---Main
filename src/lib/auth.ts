@@ -13,6 +13,15 @@ import { db } from "@/lib/db";
 
 const SESSION_COOKIE = "gtation_admin_session";
 const SESSION_DAYS = 7;
+const SHORT_SESSION_DAYS = 1;
+
+/**
+ * A real bcrypt hash of a throwaway password. Login compares against
+ * this when the email does not exist, so response timing does not
+ * reveal whether an account exists.
+ */
+export const DUMMY_PASSWORD_HASH =
+  "$2b$12$yiHyTJ3JqWqSb6V1xhRPI.9LPSUWm09smIu6T4DJwCNIF2jCRR1P6";
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12);
@@ -29,9 +38,13 @@ function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function createSession(userId: string): Promise<void> {
+export async function createSession(
+  userId: string,
+  remember = true,
+): Promise<void> {
   const token = randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const days = remember ? SESSION_DAYS : SHORT_SESSION_DAYS;
+  const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
   await db.session.create({
     data: { userId, tokenHash: hashToken(token), expiresAt },
@@ -43,7 +56,9 @@ export async function createSession(userId: string): Promise<void> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: expiresAt,
+    // "Remember me" off = browser-session cookie (gone when the
+    // browser closes), backed by the shorter server-side expiry.
+    ...(remember ? { expires: expiresAt } : {}),
   });
 }
 

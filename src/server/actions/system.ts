@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
+import { failWithError } from "@/lib/action-feedback";
 import { requireRole } from "@/lib/permissions";
 
 /**
@@ -74,7 +75,10 @@ export async function saveUser(formData: FormData) {
     role: formData.get("role"),
     isActive: formData.get("isActive") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError("Could not save user — please check the form and try again.");
+    return;
+  }
   // An admin cannot demote or deactivate their own account and lock
   // themselves out of user management.
   if (parsed.data.id === admin.id) {
@@ -96,7 +100,11 @@ export async function saveUser(formData: FormData) {
 export async function deleteUser(formData: FormData) {
   const admin = await requireRole("ADMIN");
   const id = String(formData.get("id") ?? "");
-  if (!id || id === admin.id) return; // never delete yourself
+  if (!id) return;
+  if (id === admin.id) {
+    await failWithError("You cannot delete your own account.");
+    return;
+  }
   await db.user.delete({ where: { id } });
   await audit(admin.id, "user.delete", "User", id);
   revalidatePath("/admin/users");
@@ -130,7 +138,12 @@ export async function saveSiteSettings(formData: FormData) {
       ].map((key) => [key, formData.get(key) ?? ""]),
     ),
   );
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(
+      "Could not save settings — please check the fields (email must be valid) and try again.",
+    );
+    return;
+  }
   const current = await db.siteSetting.findUnique({ where: { key: "site" } });
   const value = {
     ...((current?.value as Record<string, unknown>) ?? {}),

@@ -26,7 +26,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const projects = await getSiteProjects();
-  const project = projects.find((p) => p.slug === (await params).slug);
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
   if (!project) return {};
   return {
     title: project.title,
@@ -38,7 +39,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ProjectDetailPage({ params }: Params) {
   const projects = await getSiteProjects();
-  const project = projects.find((p) => p.slug === (await params).slug);
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
   if (!project) notFound();
   const href = `/portfolio/${project.slug}`;
   const index = projects.findIndex((p) => p.slug === project.slug);

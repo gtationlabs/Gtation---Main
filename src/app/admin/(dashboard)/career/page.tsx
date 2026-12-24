@@ -97,7 +97,7 @@ export default async function AdminCareerPage({
                     >
                       <Pencil className="h-4 w-4" />
                     </Link>
-                    <form action={deleteJobPost}>
+                    <form action={deleteJobPost} data-confirm="Delete this job post? This cannot be undone.">
                       <input type="hidden" name="id" value={job.id} />
                       <button
                         type="submit"

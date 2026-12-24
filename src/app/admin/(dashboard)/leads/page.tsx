@@ -314,7 +314,7 @@ export default async function AdminLeadsPage({
                   Update
                 </button>
               </form>
-              <form action={deleteLead}>
+              <form action={deleteLead} data-confirm="Delete this lead? This cannot be undone.">
                 <input type="hidden" name="id" value={selected.id} />
                 <button
                   type="submit"

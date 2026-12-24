@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     process.env.VERCEL_ENV === undefined || process.env.VERCEL_ENV === "production";
   return {
     rules: isProduction
-      ? [{ userAgent: "*", allow: "/", disallow: ["/search", "/styleguide"] }]
+      ? [{ userAgent: "*", allow: "/", disallow: ["/search", "/styleguide", "/admin"] }]
       : [{ userAgent: "*", disallow: "/" }],
     sitemap: absoluteUrl("/sitemap.xml"),
   };

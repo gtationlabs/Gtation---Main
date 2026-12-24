@@ -189,7 +189,7 @@ export default async function AdminTeamPage({
                 >
                   <Eye className="h-4 w-4" />
                 </Link>
-                <form action={deleteTeamMember}>
+                <form action={deleteTeamMember} data-confirm="Delete this team member? This cannot be undone.">
                   <input type="hidden" name="id" value={member.id} />
                   <button
                     type="submit"

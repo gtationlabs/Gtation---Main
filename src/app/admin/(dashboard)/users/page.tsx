@@ -112,7 +112,7 @@ export default async function AdminUsersPage({
                   <Pencil className="h-4 w-4" />
                 </Link>
                 {user.id !== me.id ? (
-                  <form action={deleteUser}>
+                  <form action={deleteUser} data-confirm="Delete this user account? This cannot be undone.">
                     <input type="hidden" name="id" value={user.id} />
                     <button
                       type="submit"

@@ -1,8 +1,10 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { requireUser } from "@/lib/permissions";
 import { db } from "@/lib/db";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminFeedbackBanner } from "@/components/admin/AdminFeedbackBanner";
+import { DeleteConfirm } from "@/components/admin/DeleteConfirm";
 
 // Every admin page sits behind this layout: no session, no access.
 // Light glass background with soft colour blobs, per the Pixso design.
@@ -23,7 +25,13 @@ export default async function AdminDashboardLayout({
 
       <AdminSidebar userName={user.name} userRole={user.role} newLeads={newLeads} />
       {/* Content sits right of the fixed sidebar (254px + 20px gaps) */}
- <main className="relative min-w-0 p-5 pl-[294px]">{children}</main>
+ <main className="relative min-w-0 p-5 pl-[294px]">
+        <Suspense fallback={null}>
+          <AdminFeedbackBanner />
+        </Suspense>
+        <DeleteConfirm />
+        {children}
+      </main>
     </div>
   );
 }

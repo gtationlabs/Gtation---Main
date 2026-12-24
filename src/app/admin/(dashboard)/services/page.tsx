@@ -248,7 +248,7 @@ export default async function AdminServicesPage({
                   >
  <Pencil className="h-4 w-4" />
                   </Link>
-                  <form action={deleteService}>
+                  <form action={deleteService} data-confirm="Delete this service? This cannot be undone.">
                     <input type="hidden" name="id" value={service.id} />
                     <button
                       type="submit"

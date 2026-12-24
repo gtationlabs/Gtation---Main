@@ -26,7 +26,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const services = await getSiteServices();
-  const service = services.find((s) => s.slug === (await params).slug);
+  const { slug } = await params;
+  const service = services.find((s) => s.slug === slug);
   if (!service) return {};
   return {
     title: service.title,
@@ -41,7 +42,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function ServiceDetailPage({ params }: Params) {
   const services = await getSiteServices();
-  const service = services.find((s) => s.slug === (await params).slug);
+  const { slug } = await params;
+  const service = services.find((s) => s.slug === slug);
   if (!service) notFound();
   const href = `/services/${service.slug}`;
 

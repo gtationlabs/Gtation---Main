@@ -4,7 +4,11 @@
 // 2. Imports the existing hardcoded content from src/content/*.ts into the
 //    database so the admin panel starts with the real site content.
 //
-// Safe to re-run: every insert is an upsert keyed on slug/email/name.
+// Safe to re-run: content inserts are CREATE-ONLY (update: {}), so
+// re-running never overwrites edits made in the admin panel, never
+// re-publishes drafts, and never resets ordering. Only missing rows
+// are inserted. (A seeded item deleted in admin will come back on
+// re-seed — unpublish/hide it instead if it must stay gone.)
 // Never hardcode real credentials here — read them from the environment.
 
 import "dotenv/config";
@@ -66,7 +70,7 @@ async function seedContent() {
       sortOrder: i,
       isPublished: true,
     };
-    await db.service.upsert({ where: { slug: s.slug }, update: data, create: { slug: s.slug, ...data } });
+    await db.service.upsert({ where: { slug: s.slug }, update: {}, create: { slug: s.slug, ...data } });
   }
   console.log(`Services: ${services.length}`);
 
@@ -83,7 +87,7 @@ async function seedContent() {
       sortOrder: i,
       isPublished: true,
     };
-    await db.portfolioProject.upsert({ where: { slug: p.slug }, update: data, create: { slug: p.slug, ...data } });
+    await db.portfolioProject.upsert({ where: { slug: p.slug }, update: {}, create: { slug: p.slug, ...data } });
   }
   console.log(`Portfolio projects: ${projects.length}`);
 
@@ -98,8 +102,7 @@ async function seedContent() {
       sortOrder: i,
       isPublished: true,
     };
-    if (existing) await db.package.update({ where: { id: existing.id }, data });
-    else await db.package.create({ data });
+    if (!existing) await db.package.create({ data });
   }
   console.log(`Packages: ${pricing.plans.length}`);
 
@@ -114,16 +117,14 @@ async function seedContent() {
       sortOrder: i,
       isVisible: true,
     };
-    if (existing) await db.teamMember.update({ where: { id: existing.id }, data });
-    else await db.teamMember.create({ data });
+    if (!existing) await db.teamMember.create({ data });
   }
   console.log(`Team members: ${team.length}`);
 
   for (const [i, c] of clients.entries()) {
     const existing = await db.client.findFirst({ where: { name: c.name } });
     const data = { name: c.name, logo: c.logo ?? null, sortOrder: i, isVisible: true };
-    if (existing) await db.client.update({ where: { id: existing.id }, data });
-    else await db.client.create({ data });
+    if (!existing) await db.client.create({ data });
   }
   console.log(`Clients: ${clients.length}`);
 
@@ -139,16 +140,14 @@ async function seedContent() {
       sortOrder: i,
       isPublished: true,
     };
-    if (existing) await db.testimonial.update({ where: { id: existing.id }, data });
-    else await db.testimonial.create({ data });
+    if (!existing) await db.testimonial.create({ data });
   }
   console.log(`Testimonials: ${testimonials.length}`);
 
   for (const [i, f] of faqs.entries()) {
     const existing = await db.faq.findFirst({ where: { question: f.question } });
     const data = { question: f.question, answer: f.answer, category: f.category ?? null, sortOrder: i, isPublished: true };
-    if (existing) await db.faq.update({ where: { id: existing.id }, data });
-    else await db.faq.create({ data });
+    if (!existing) await db.faq.create({ data });
   }
   console.log(`FAQs: ${faqs.length}`);
 
@@ -163,7 +162,7 @@ async function seedContent() {
       requirements: null,
       isPublished: true,
     };
-    await db.jobPost.upsert({ where: { slug }, update: data, create: { slug, ...data } });
+    await db.jobPost.upsert({ where: { slug }, update: {}, create: { slug, ...data } });
   }
   console.log(`Job posts: ${career.openings?.length ?? 0}`);
 
@@ -200,7 +199,7 @@ async function seedContent() {
     };
     await db.blogPost.upsert({
       where: { slug },
-      update: data,
+      update: {},
       create: { slug, ...data },
     });
   }
@@ -208,7 +207,7 @@ async function seedContent() {
 
   await db.siteSetting.upsert({
     where: { key: "site" },
-    update: { value: site as object },
+    update: {},
     create: { key: "site", value: site as object },
   });
   console.log("Site settings saved.");

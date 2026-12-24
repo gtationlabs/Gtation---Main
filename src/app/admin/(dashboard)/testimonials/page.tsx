@@ -215,7 +215,7 @@ export default async function AdminTestimonialsPage({
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </Link>
-                <form action={deleteTestimonial}>
+                <form action={deleteTestimonial} data-confirm="Delete this testimonial? This cannot be undone.">
                   <input type="hidden" name="id" value={testimonial.id} />
                   <button
                     type="submit"

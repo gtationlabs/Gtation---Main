@@ -98,7 +98,7 @@ export default async function AdminFaqPage({
                       >
                         <Pencil className="h-4 w-4" />
                       </Link>
-                      <form action={deleteFaq}>
+                      <form action={deleteFaq} data-confirm="Delete this FAQ? This cannot be undone.">
                         <input type="hidden" name="id" value={faq.id} />
                         <button
                           type="submit"

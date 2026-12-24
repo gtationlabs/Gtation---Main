@@ -21,10 +21,10 @@ export default async function AdminOverviewPage() {
   ] = await Promise.all([
     db.lead.count(),
     db.lead.count({ where: { status: "NEW" } }),
-    db.service.count(),
-    db.portfolioProject.count(),
+    db.service.count({ where: { isPublished: true } }),
+    db.portfolioProject.count({ where: { isPublished: true } }),
     db.blogPost.count({ where: { status: "PUBLISHED" } }),
-    db.teamMember.count(),
+    db.teamMember.count({ where: { isVisible: true } }),
     db.client.count(),
     db.package.count(),
     db.lead.findMany({ orderBy: { createdAt: "desc" }, take: 3 }),

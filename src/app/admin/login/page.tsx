@@ -114,8 +114,8 @@ export default function AdminLoginPage() {
                   />
                   Remember me
                 </label>
- <span className="font-medium text-teal-700">
-                  Forgot password?
+ <span className="text-right text-xs text-[var(--admin-muted)]">
+                  Forgot password? Ask an administrator to reset it.
                 </span>
               </div>
 

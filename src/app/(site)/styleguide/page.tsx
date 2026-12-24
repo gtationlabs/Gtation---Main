@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -27,6 +28,8 @@ const swatches = [
 ];
 
 export default function StyleguidePage() {
+  // Internal design reference — never serve it on the live site.
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <>
       <Breadcrumb title="Styleguide" trail={[{ label: "Styleguide", href: "/styleguide" }]} />

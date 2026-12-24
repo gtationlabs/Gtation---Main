@@ -261,7 +261,7 @@ export default async function AdminPackagesPage({
                 >
                   <Eye className="h-4 w-4" />
                 </Link>
-                <form action={deletePackage}>
+                <form action={deletePackage} data-confirm="Delete this package? This cannot be undone.">
                   <input type="hidden" name="id" value={pkg.id} />
                   <button
                     type="submit"

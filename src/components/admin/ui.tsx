@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 /**
  * Shared admin UI primitives — one place for the glass card, filter
@@ -66,13 +67,25 @@ export function PrimaryButton({
   );
 }
 
+const ghostButtonClass =
+  "flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]";
+
 export function GhostButton({
   children,
   type = "submit",
+  href,
 }: {
   children: ReactNode;
   type?: "submit" | "button";
+  href?: string;
 }) {
+  if (href) {
+    return (
+      <Link href={href} className={ghostButtonClass}>
+        {children}
+      </Link>
+    );
+  }
   return (
     <button
       type={type}
@@ -92,18 +105,21 @@ export function TextField({
   defaultValue,
   placeholder,
   required,
+  type = "text",
 }: {
   label: string;
   name: string;
   defaultValue?: string | null;
   placeholder?: string;
   required?: boolean;
+  type?: string;
 }) {
   return (
  <label className="block text-sm font-semibold text-[var(--admin-text)]">
       {label}
       <input
         name={name}
+        type={type}
         defaultValue={defaultValue ?? ""}
         placeholder={placeholder}
         required={required}
@@ -163,16 +179,27 @@ export function ToggleField({
   );
 }
 
-export function StatusPill({ published }: { published: boolean }) {
+const pillTones = {
+  green: "bg-lime-100 text-lime-800",
+  amber: "bg-amber-100 text-amber-800",
+  red: "bg-red-100 text-red-800",
+} as const;
+
+export function StatusPill({
+  published,
+  tone,
+  children,
+}: {
+  published?: boolean;
+  tone?: keyof typeof pillTones;
+  children?: ReactNode;
+}) {
+  const resolvedTone = tone ?? (published ? "green" : "amber");
   return (
     <span
- className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-        published
-          ? "bg-lime-100 text-lime-800"
-          : "bg-amber-100 text-amber-800"
-      }`}
+      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${pillTones[resolvedTone]}`}
     >
-      {published ? "Published" : "Draft"}
+      {children ?? (published ? "Published" : "Draft")}
     </span>
   );
 }

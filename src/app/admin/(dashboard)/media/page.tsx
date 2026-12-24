@@ -206,7 +206,7 @@ export default async function AdminMediaPage({
                 </div>
               </form>
 
-              <form action={deleteMedia} className="mt-2">
+              <form action={deleteMedia} className="mt-2" data-confirm="Delete this file? This cannot be undone.">
                 <input type="hidden" name="id" value={selected.id} />
                 <button
                   type="submit"

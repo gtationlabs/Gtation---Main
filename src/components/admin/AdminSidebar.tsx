@@ -12,6 +12,7 @@ import {
   CircleHelp,
   Image as ImageIcon,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   LayoutTemplate,
   LogOut,
@@ -56,8 +57,9 @@ const GROUPS = [
     label: "Growth & system",
     items: [
       { href: "/admin/seo", label: "SEO & Analytics", icon: ChartColumn },
-      { href: "/admin/users", label: "Users & Roles", icon: ShieldCheck },
-      { href: "/admin/settings", label: "Settings", icon: Settings },
+      { href: "/admin/users", label: "Users & Roles", icon: ShieldCheck, adminOnly: true },
+      { href: "/admin/settings", label: "Settings", icon: Settings, adminOnly: true },
+      { href: "/admin/account", label: "My account", icon: KeyRound },
     ],
   },
 ];
@@ -104,7 +106,9 @@ export function AdminSidebar({
               {group.label}
             </p>
  <ul className="mt-1.5 flex flex-col gap-0.5">
-              {group.items.map((item) => {
+              {group.items
+                .filter((item) => !("adminOnly" in item && item.adminOnly) || userRole === "ADMIN")
+                .map((item) => {
                 const active =
                   item.href === "/admin"
                     ? pathname === "/admin"

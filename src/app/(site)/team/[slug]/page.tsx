@@ -22,7 +22,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const team = await getSiteTeam();
-  const member = team.find((m) => m.slug === (await params).slug);
+  const { slug } = await params;
+  const member = team.find((m) => m.slug === slug);
   if (!member || !site.features.teamProfiles) return {};
   return {
     title: `${member.name}, ${member.role}`,
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function TeamMemberPage({ params }: Params) {
   const team = await getSiteTeam();
-  const member = team.find((m) => m.slug === (await params).slug);
+  const { slug } = await params;
+  const member = team.find((m) => m.slug === slug);
   if (!member || !site.features.teamProfiles) notFound();
   const href = `/team/${member.slug}`;
 

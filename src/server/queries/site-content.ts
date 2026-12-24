@@ -69,7 +69,7 @@ async function loadServices(): Promise<Service[]> {
       title: row.title,
       icon: (row.icon ?? "layers") as ServiceIconName,
       excerpt: row.shortDescription ?? "",
-      heroImage: { src: row.image ?? "/images/services/placeholder.jpg", alt: row.title },
+      heroImage: { src: row.image ?? "/images/placeholder.svg", alt: row.title },
       intro: (row.description ?? "").split(/\n{2,}/).filter(Boolean),
       checklist: asArray<string>(extra.checklist),
       sections: asArray<{ title: string; body: string }>(extra.sections),
@@ -83,7 +83,7 @@ async function loadServices(): Promise<Service[]> {
 export const getSiteServices = unstable_cache(
   () => safe(loadServices, fileServices),
   ["site-services"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* ------------------------------ Projects ------------------------------ */
@@ -105,7 +105,7 @@ async function loadProjects(): Promise<Project[]> {
       location: typeof extra.location === "string" ? extra.location : "",
       website: row.liveUrl ?? "",
       tags: asArray<string>(extra.tags),
-      cover: { src: row.coverImage ?? "/images/projects/placeholder.jpg", alt: row.title },
+      cover: { src: row.coverImage ?? "/images/placeholder.svg", alt: row.title },
       excerpt: row.description ?? "",
       body: asArray<{ title?: string; paragraphs: string[] }>(extra.body),
       checklist: asArray<string>(extra.checklist),
@@ -119,7 +119,7 @@ async function loadProjects(): Promise<Project[]> {
 export const getSiteProjects = unstable_cache(
   () => safe(loadProjects, fileProjects),
   ["site-projects"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* ------------------------------ Packages ------------------------------ */
@@ -152,7 +152,7 @@ async function loadPricing(): Promise<PricingPlan[]> {
 export const getSitePricing = unstable_cache(
   () => safe(loadPricing, filePricing.plans),
   ["site-pricing"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* -------------------------------- Team -------------------------------- */
@@ -172,7 +172,7 @@ async function loadTeam(): Promise<TeamMember[]> {
           : row.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: row.name,
       role: row.role,
-      photo: { src: row.photo ?? "/images/team/placeholder.jpg", alt: row.name },
+      photo: { src: row.photo ?? "/images/placeholder.svg", alt: row.name },
       bio: row.bio ?? "",
       about: asArray<string>(extra.about),
       email: "",
@@ -187,7 +187,7 @@ async function loadTeam(): Promise<TeamMember[]> {
 export const getSiteTeam = unstable_cache(
   () => safe(loadTeam, fileTeam),
   ["site-team"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* ------------------------------- Clients ------------------------------- */
@@ -204,7 +204,7 @@ async function loadClients(): Promise<ClientLogo[]> {
 export const getSiteClients = unstable_cache(
   () => safe(loadClients, fileClients),
   ["site-clients"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* ---------------------------- Testimonials ---------------------------- */
@@ -228,7 +228,7 @@ async function loadTestimonials(): Promise<Testimonial[]> {
 export const getSiteTestimonials = unstable_cache(
   () => safe(loadTestimonials, fileTestimonials),
   ["site-testimonials"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* -------------------------------- FAQs -------------------------------- */
@@ -249,7 +249,7 @@ async function loadFaqs(): Promise<Faq[]> {
 export const getSiteFaqs = unstable_cache(
   () => safe(loadFaqs, fileFaqs),
   ["site-faqs"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* ------------------------- Homepage sections ------------------------- */
@@ -272,7 +272,7 @@ async function loadHomeSections(): Promise<HomeSectionState[]> {
 export const getHomeSections = unstable_cache(
   () => safe(loadHomeSections, [] as HomeSectionState[]),
   ["home-sections"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* -------------------------------- Blog -------------------------------- */
@@ -307,7 +307,7 @@ async function loadBlogPosts(): Promise<Post[]> {
 export const getSiteBlogPosts = unstable_cache(
   () => safe(loadBlogPosts, getAllPosts()),
   ["site-blog-posts"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );
 
 /* ------------------------------- Career ------------------------------- */
@@ -343,5 +343,5 @@ async function loadOpenings(): Promise<SiteOpening[]> {
 export const getSiteOpenings = unstable_cache(
   () => safe(loadOpenings, [] as SiteOpening[]),
   ["site-openings"],
-  { tags: [SITE_CONTENT_TAG] },
+  { tags: [SITE_CONTENT_TAG], revalidate: 300 },
 );

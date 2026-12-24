@@ -241,7 +241,7 @@ export default async function AdminPortfolioPage({
                     >
  <Eye className="h-4 w-4" />
                     </Link>
-                    <form action={deleteProject}>
+                    <form action={deleteProject} data-confirm="Delete this project? This cannot be undone.">
                       <input type="hidden" name="id" value={project.id} />
                       <button
                         type="submit"

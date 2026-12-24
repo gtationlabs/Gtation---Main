@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
+import { failWithError } from "@/lib/action-feedback";
 import { requireUser } from "@/lib/permissions";
 import {
   deleteMediaFile,
@@ -111,7 +112,10 @@ export async function updateMediaAlt(formData: FormData) {
     id: formData.get("id"),
     altText: formData.get("altText") ?? "",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError("Could not save alt text — it must be 300 characters or less.");
+    return;
+  }
   await db.media.update({
     where: { id: parsed.data.id },
     data: { altText: parsed.data.altText || null },
@@ -132,7 +136,10 @@ export async function deleteMedia(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   const media = await db.media.findUnique({ where: { id } });
-  if (!media) return;
+  if (!media) {
+    await failWithError("That file no longer exists.");
+    return;
+  }
   if (media.publicId) {
     try {
       await deleteMediaFile(media.publicId);

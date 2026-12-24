@@ -163,7 +163,7 @@ export default async function AdminClientsPage({
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </Link>
-                <form action={deleteClient}>
+                <form action={deleteClient} data-confirm="Delete this client? This cannot be undone.">
                   <input type="hidden" name="id" value={client.id} />
                   <button
                     type="submit"

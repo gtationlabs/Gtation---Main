@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/lib/db";
+import { failWithError, isUniqueViolation } from "@/lib/action-feedback";
 import { requireUser } from "@/lib/permissions";
 
 /**
@@ -22,6 +23,31 @@ function slugify(value: string) {
 
 async function audit(userId: string, action: string, entity: string, entityId?: string) {
   await db.auditLog.create({ data: { userId, action, entity, entityId } });
+}
+
+/** Friendly one-line summary of the first validation problem. */
+function validationMessage(error: z.ZodError): string {
+  const issue = error.issues[0];
+  const field = issue?.path.join(".");
+  return field
+    ? `Could not save — please check the "${field}" field and try again.`
+    : "Could not save — please check the form and try again.";
+}
+
+/** Turn a duplicate-slug database error into a visible message. */
+async function withUniqueCheck(
+  run: () => Promise<{ id: string }>,
+): Promise<{ id: string }> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      await failWithError(
+        "Could not save — that slug is already in use. Choose a different one.",
+      );
+    }
+    throw error;
+  }
 }
 
 /* ------------------------------ Services ------------------------------ */
@@ -49,10 +75,16 @@ export async function saveService(formData: FormData) {
     isFeatured: formData.get("isFeatured") === "on",
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const slug = slugify(data.slug || data.title);
-  if (!slug) return;
+  if (!slug) {
+    await failWithError("Could not save — the title must contain letters or numbers for the slug.");
+    return;
+  }
 
   const values = {
     title: data.title,
@@ -65,13 +97,13 @@ export async function saveService(formData: FormData) {
   };
 
   if (data.id) {
-    await db.service.update({ where: { id: data.id }, data: values });
+    await withUniqueCheck(() => db.service.update({ where: { id: data.id }, data: values }));
     await audit(user.id, "service.update", "Service", data.id);
   } else {
     const count = await db.service.count();
-    const created = await db.service.create({
-      data: { ...values, sortOrder: count },
-    });
+    const created = await withUniqueCheck(() =>
+      db.service.create({ data: { ...values, sortOrder: count } }),
+    );
     await audit(user.id, "service.create", "Service", created.id);
   }
   revalidatePath("/admin/services");
@@ -151,10 +183,16 @@ export async function saveProject(formData: FormData) {
     liveUrl: formData.get("liveUrl") || undefined,
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const slug = slugify(data.slug || data.title);
-  if (!slug) return;
+  if (!slug) {
+    await failWithError("Could not save — the title must contain letters or numbers for the slug.");
+    return;
+  }
 
   const values = {
     title: data.title,
@@ -168,13 +206,15 @@ export async function saveProject(formData: FormData) {
   };
 
   if (data.id) {
-    await db.portfolioProject.update({ where: { id: data.id }, data: values });
+    await withUniqueCheck(() =>
+      db.portfolioProject.update({ where: { id: data.id }, data: values }),
+    );
     await audit(user.id, "project.update", "PortfolioProject", data.id);
   } else {
     const count = await db.portfolioProject.count();
-    const created = await db.portfolioProject.create({
-      data: { ...values, sortOrder: count },
-    });
+    const created = await withUniqueCheck(() =>
+      db.portfolioProject.create({ data: { ...values, sortOrder: count } }),
+    );
     await audit(user.id, "project.create", "PortfolioProject", created.id);
   }
   revalidatePath("/admin/portfolio");
@@ -217,21 +257,47 @@ export async function savePackage(formData: FormData) {
     isPopular: formData.get("isPopular") === "on",
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
 
-  // Features are edited as one line per feature; keep the existing
-  // JSON shape ({ description, items }) the seed created.
+  // Features are edited as one line per feature. Merge with the
+  // existing JSON so the seeded yearly price and each feature's
+  // included/excluded flag survive an edit (they are not editable
+  // in this form yet, but must not be silently lost).
+  const existing = data.id
+    ? await db.package.findUnique({ where: { id: data.id } })
+    : null;
+  const previous = (existing?.features ?? {}) as {
+    yearly?: number | null;
+    items?: unknown[];
+  };
+  const includedByLabel = new Map<string, boolean>();
+  for (const item of Array.isArray(previous.items) ? previous.items : []) {
+    if (item && typeof item === "object") {
+      const entry = item as { label?: unknown; included?: unknown };
+      if (typeof entry.label === "string") {
+        includedByLabel.set(entry.label, entry.included !== false);
+      }
+    }
+  }
   const items = (data.features ?? "")
     .split("\n")
     .map((line) => line.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((label) => ({ label, included: includedByLabel.get(label) ?? true }));
 
   const values = {
     name: data.name,
     price: data.price ?? null,
     period: data.period || "month",
-    features: { description: data.description ?? "", items },
+    features: {
+      description: data.description ?? "",
+      yearly: previous.yearly ?? null,
+      items,
+    },
     isPopular: data.isPopular,
     isPublished: data.isPublished,
   };
@@ -296,7 +362,10 @@ export async function saveTeamMember(formData: FormData) {
     bio: formData.get("bio") || undefined,
     isVisible: formData.get("isVisible") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
 
   const values = {
@@ -350,7 +419,10 @@ export async function saveClient(formData: FormData) {
     website: formData.get("website") || undefined,
     isVisible: formData.get("isVisible") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const values = {
     name: data.name,
@@ -417,7 +489,10 @@ export async function saveTestimonial(formData: FormData) {
     rating: ratingRaw === "" ? undefined : ratingRaw,
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const values = {
     clientName: data.clientName,
@@ -485,7 +560,10 @@ export async function saveFaq(formData: FormData) {
     category: formData.get("category") || undefined,
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const values = {
     question: data.question,
@@ -553,9 +631,16 @@ export async function saveJobPost(formData: FormData) {
     deadline: formData.get("deadline") || undefined,
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const deadline = data.deadline ? new Date(data.deadline) : null;
+  if (!slugify(data.title)) {
+    await failWithError("Could not save — the title must contain letters or numbers for the slug.");
+    return;
+  }
   const values = {
     title: data.title,
     slug: slugify(data.title),
@@ -568,10 +653,10 @@ export async function saveJobPost(formData: FormData) {
     isPublished: data.isPublished,
   };
   if (data.id) {
-    await db.jobPost.update({ where: { id: data.id }, data: values });
+    await withUniqueCheck(() => db.jobPost.update({ where: { id: data.id }, data: values }));
     await audit(user.id, "job.update", "JobPost", data.id);
   } else {
-    const created = await db.jobPost.create({ data: values });
+    const created = await withUniqueCheck(() => db.jobPost.create({ data: values }));
     await audit(user.id, "job.create", "JobPost", created.id);
   }
   revalidatePath("/admin/career");
@@ -630,9 +715,16 @@ export async function saveBlogPost(formData: FormData) {
     metaDescription: formData.get("metaDescription") || undefined,
     intent: formData.get("intent") === "publish" ? "publish" : "draft",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const data = parsed.data;
   const slug = slugify(data.slug || data.title);
+  if (!slug) {
+    await failWithError("Could not save — the title must contain letters or numbers for the slug.");
+    return;
+  }
   const tags = (data.tags ?? "")
     .split(",")
     .map((tag) => tag.trim())
@@ -657,10 +749,10 @@ export async function saveBlogPost(formData: FormData) {
     authorId: existing?.authorId ?? user.id,
   };
   if (data.id) {
-    await db.blogPost.update({ where: { id: data.id }, data: values });
+    await withUniqueCheck(() => db.blogPost.update({ where: { id: data.id }, data: values }));
     await audit(user.id, publishing ? "blog.publish" : "blog.update", "BlogPost", data.id);
   } else {
-    const created = await db.blogPost.create({ data: values });
+    const created = await withUniqueCheck(() => db.blogPost.create({ data: values }));
     await audit(user.id, publishing ? "blog.publish" : "blog.create", "BlogPost", created.id);
   }
   revalidatePath("/admin/blog");
@@ -696,7 +788,10 @@ export async function savePage(formData: FormData) {
     metaDescription: formData.get("metaDescription") || undefined,
     isPublished: formData.get("isPublished") === "on",
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   const { id, ...data } = parsed.data;
   await db.page.update({
     where: { id },
@@ -766,7 +861,10 @@ export async function saveSection(formData: FormData) {
     title: formData.get("title") || undefined,
     subtitle: formData.get("subtitle") || undefined,
   });
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    await failWithError(validationMessage(parsed.error));
+    return;
+  }
   await db.section.update({
     where: { id: parsed.data.id },
     data: {
