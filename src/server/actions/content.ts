@@ -330,3 +330,138 @@ export async function deleteTeamMember(formData: FormData) {
   revalidatePath("/admin/team");
   revalidatePath("/admin");
 }
+
+/* ------------------------------ Clients ------------------------------- */
+
+const clientSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().trim().min(2).max(80),
+  logo: z.string().trim().max(500).optional(),
+  website: z.string().trim().max(500).optional(),
+  isVisible: z.boolean(),
+});
+
+export async function saveClient(formData: FormData) {
+  const user = await requireUser();
+  const parsed = clientSchema.safeParse({
+    id: formData.get("id") || undefined,
+    name: formData.get("name"),
+    logo: formData.get("logo") || undefined,
+    website: formData.get("website") || undefined,
+    isVisible: formData.get("isVisible") === "on",
+  });
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const values = {
+    name: data.name,
+    logo: data.logo || null,
+    website: data.website || null,
+    isVisible: data.isVisible,
+  };
+  if (data.id) {
+    await db.client.update({ where: { id: data.id }, data: values });
+    await audit(user.id, "client.update", "Client", data.id);
+  } else {
+    const count = await db.client.count();
+    const created = await db.client.create({ data: { ...values, sortOrder: count } });
+    await audit(user.id, "client.create", "Client", created.id);
+  }
+  revalidatePath("/admin/clients");
+  revalidatePath("/admin");
+}
+
+export async function toggleClientVisible(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const client = await db.client.findUnique({ where: { id } });
+  if (!client) return;
+  await db.client.update({ where: { id }, data: { isVisible: !client.isVisible } });
+  await audit(user.id, "client.visible", "Client", id);
+  revalidatePath("/admin/clients");
+}
+
+export async function deleteClient(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await db.client.delete({ where: { id } });
+  await audit(user.id, "client.delete", "Client", id);
+  revalidatePath("/admin/clients");
+  revalidatePath("/admin");
+}
+
+/* --------------------------- Testimonials ----------------------------- */
+
+const testimonialSchema = z.object({
+  id: z.string().optional(),
+  clientName: z.string().trim().min(2).max(80),
+  company: z.string().trim().max(80).optional(),
+  role: z.string().trim().max(100).optional(),
+  photo: z.string().trim().max(500).optional(),
+  quote: z.string().trim().min(10).max(1000),
+  rating: z.coerce.number().int().min(1).max(5).optional(),
+  isPublished: z.boolean(),
+});
+
+export async function saveTestimonial(formData: FormData) {
+  const user = await requireUser();
+  const ratingRaw = String(formData.get("rating") ?? "").trim();
+  const parsed = testimonialSchema.safeParse({
+    id: formData.get("id") || undefined,
+    clientName: formData.get("clientName"),
+    company: formData.get("company") || undefined,
+    role: formData.get("role") || undefined,
+    photo: formData.get("photo") || undefined,
+    quote: formData.get("quote"),
+    rating: ratingRaw === "" ? undefined : ratingRaw,
+    isPublished: formData.get("isPublished") === "on",
+  });
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const values = {
+    clientName: data.clientName,
+    company: data.company || null,
+    role: data.role || null,
+    photo: data.photo || null,
+    quote: data.quote,
+    rating: data.rating ?? null,
+    isPublished: data.isPublished,
+  };
+  if (data.id) {
+    await db.testimonial.update({ where: { id: data.id }, data: values });
+    await audit(user.id, "testimonial.update", "Testimonial", data.id);
+  } else {
+    const count = await db.testimonial.count();
+    const created = await db.testimonial.create({
+      data: { ...values, sortOrder: count },
+    });
+    await audit(user.id, "testimonial.create", "Testimonial", created.id);
+  }
+  revalidatePath("/admin/testimonials");
+  revalidatePath("/admin");
+}
+
+export async function toggleTestimonialPublished(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const testimonial = await db.testimonial.findUnique({ where: { id } });
+  if (!testimonial) return;
+  await db.testimonial.update({
+    where: { id },
+    data: { isPublished: !testimonial.isPublished },
+  });
+  await audit(user.id, "testimonial.published", "Testimonial", id);
+  revalidatePath("/admin/testimonials");
+}
+
+export async function deleteTestimonial(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await db.testimonial.delete({ where: { id } });
+  await audit(user.id, "testimonial.delete", "Testimonial", id);
+  revalidatePath("/admin/testimonials");
+  revalidatePath("/admin");
+}
