@@ -598,3 +598,81 @@ export async function deleteJobPost(formData: FormData) {
   revalidatePath("/admin/career");
   revalidatePath("/admin");
 }
+
+/* -------------------------------- Blog -------------------------------- */
+
+const blogSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().trim().min(5).max(200),
+  slug: z.string().trim().max(200).optional(),
+  excerpt: z.string().trim().max(500).optional(),
+  content: z.string().trim().min(20).max(100000),
+  coverImage: z.string().trim().max(500).optional(),
+  category: z.string().trim().max(60).optional(),
+  tags: z.string().trim().max(300).optional(),
+  metaTitle: z.string().trim().max(120).optional(),
+  metaDescription: z.string().trim().max(300).optional(),
+  intent: z.enum(["publish", "draft"]),
+});
+
+export async function saveBlogPost(formData: FormData) {
+  const user = await requireUser();
+  const parsed = blogSchema.safeParse({
+    id: formData.get("id") || undefined,
+    title: formData.get("title"),
+    slug: formData.get("slug") || undefined,
+    excerpt: formData.get("excerpt") || undefined,
+    content: formData.get("content"),
+    coverImage: formData.get("coverImage") || undefined,
+    category: formData.get("category") || undefined,
+    tags: formData.get("tags") || undefined,
+    metaTitle: formData.get("metaTitle") || undefined,
+    metaDescription: formData.get("metaDescription") || undefined,
+    intent: formData.get("intent") === "publish" ? "publish" : "draft",
+  });
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const slug = slugify(data.slug || data.title);
+  const tags = (data.tags ?? "")
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  const publishing = data.intent === "publish";
+
+  const existing = data.id
+    ? await db.blogPost.findUnique({ where: { id: data.id } })
+    : null;
+  const values = {
+    title: data.title,
+    slug,
+    excerpt: data.excerpt || null,
+    content: data.content,
+    coverImage: data.coverImage || null,
+    category: data.category || null,
+    tags,
+    metaTitle: data.metaTitle || null,
+    metaDescription: data.metaDescription || null,
+    status: publishing ? ("PUBLISHED" as const) : ("DRAFT" as const),
+    publishedAt: publishing ? (existing?.publishedAt ?? new Date()) : null,
+    authorId: existing?.authorId ?? user.id,
+  };
+  if (data.id) {
+    await db.blogPost.update({ where: { id: data.id }, data: values });
+    await audit(user.id, publishing ? "blog.publish" : "blog.update", "BlogPost", data.id);
+  } else {
+    const created = await db.blogPost.create({ data: values });
+    await audit(user.id, publishing ? "blog.publish" : "blog.create", "BlogPost", created.id);
+  }
+  revalidatePath("/admin/blog");
+  revalidatePath("/admin");
+}
+
+export async function deleteBlogPost(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await db.blogPost.delete({ where: { id } });
+  await audit(user.id, "blog.delete", "BlogPost", id);
+  revalidatePath("/admin/blog");
+  revalidatePath("/admin");
+}

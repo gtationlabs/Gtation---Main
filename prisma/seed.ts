@@ -24,6 +24,8 @@ import { testimonials } from "../src/content/testimonials";
 import { faqs } from "../src/content/faqs";
 import { career } from "../src/content/career";
 import { site } from "../src/content/site";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
@@ -164,6 +166,42 @@ async function seedContent() {
     await db.jobPost.upsert({ where: { slug }, update: data, create: { slug, ...data } });
   }
   console.log(`Job posts: ${career.openings?.length ?? 0}`);
+
+  // Blog posts live as MDX files with YAML frontmatter.
+  const postsDir = path.join(process.cwd(), "src/content/posts");
+  const postFiles = (await readdir(postsDir)).filter((f) => f.endsWith(".mdx"));
+  for (const file of postFiles) {
+    const raw = await readFile(path.join(postsDir, file), "utf8");
+    const match = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if (!match) continue;
+    const frontmatter = match[1];
+    const content = match[2].trim();
+    const field = (name: string) =>
+      frontmatter.match(new RegExp(`^${name}:\\s*"?([^"\n]*)"?\\s*$`, "m"))?.[1]?.trim();
+    const tagsRaw = frontmatter.match(/^tags:\\s*\[(.*)\]\s*$/m)?.[1] ?? "";
+    const tags = tagsRaw
+      .split(",")
+      .map((tag) => tag.trim().replace(/^"|"$/g, ""))
+      .filter(Boolean);
+    const slug = file.replace(/\.mdx$/, "");
+    const date = field("date");
+    const data = {
+      title: field("title") ?? slug,
+      excerpt: field("excerpt") ?? null,
+      content,
+      coverImage: field("cover") ?? null,
+      category: field("category") ?? null,
+      tags,
+      status: "PUBLISHED" as const,
+      publishedAt: date ? new Date(date) : null,
+    };
+    await db.blogPost.upsert({
+      where: { slug },
+      update: data,
+      create: { slug, ...data },
+    });
+  }
+  console.log(`Blog posts: ${postFiles.length}`);
 
   await db.siteSetting.upsert({
     where: { key: "site" },

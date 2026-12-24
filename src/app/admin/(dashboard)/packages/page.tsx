@@ -19,18 +19,35 @@ import {
 
 // Packages — Pixso layout: missing-price warning banner, pricing
 // cards with feature lists, popular toggle and edit actions.
-type PackageFeatures = { description?: string; items?: string[] };
+// Feature items are { label, included } objects (seeded from
+// src/content/pricing.ts); plain strings from the edit form are
+// normalised to included items.
+type FeatureItem = { label: string; included: boolean };
+type PackageFeatures = { description?: string; items?: unknown[] };
 
-function readFeatures(value: unknown): Required<PackageFeatures> {
+function readFeatures(value: unknown): { description: string; items: FeatureItem[] } {
+  const normalise = (items: unknown[]): FeatureItem[] =>
+    items.flatMap((item) => {
+      if (typeof item === "string" && item.trim()) {
+        return [{ label: item.trim(), included: true }];
+      }
+      if (item && typeof item === "object") {
+        const record = item as { label?: unknown; included?: unknown };
+        if (typeof record.label === "string" && record.label.trim()) {
+          return [{ label: record.label.trim(), included: record.included !== false }];
+        }
+      }
+      return [];
+    });
   if (value && typeof value === "object" && !Array.isArray(value)) {
     const record = value as PackageFeatures;
     return {
       description: record.description ?? "",
-      items: Array.isArray(record.items) ? record.items : [],
+      items: normalise(Array.isArray(record.items) ? record.items : []),
     };
   }
   if (Array.isArray(value)) {
-    return { description: "", items: value.filter((v) => typeof v === "string") };
+    return { description: "", items: normalise(value) };
   }
   return { description: "", items: [] };
 }
@@ -115,7 +132,7 @@ export default async function AdminPackagesPage({
                 label="Features (one per line)"
                 name="features"
                 rows={6}
-                defaultValue={editingFeatures?.items.join("\n")}
+                defaultValue={editingFeatures?.items.map((i) => i.label).join("\n")}
                 placeholder={"8 static post designs\n4 reels\n1 motion ad video"}
               />
             </div>
@@ -190,11 +207,19 @@ export default async function AdminPackagesPage({
               <ul className="mt-5 divide-y divide-[var(--admin-divider)]">
                 {features.items.map((item) => (
                   <li
-                    key={item}
-                    className="flex items-center gap-2.5 py-2.5 text-sm text-[var(--admin-text)]"
+                    key={item.label}
+                    className={`flex items-center gap-2.5 py-2.5 text-sm ${
+                      item.included
+                        ? "text-[var(--admin-text)]"
+                        : "text-[var(--admin-faint)] line-through"
+                    }`}
                   >
-                    <Check className="h-4 w-4 shrink-0 text-lime-600" />
-                    {item}
+                    <Check
+                      className={`h-4 w-4 shrink-0 ${
+                        item.included ? "text-lime-600" : "text-[var(--admin-faint)]"
+                      }`}
+                    />
+                    {item.label}
                   </li>
                 ))}
               </ul>
