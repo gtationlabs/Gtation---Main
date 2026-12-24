@@ -83,7 +83,7 @@ export function AdminSidebar({
   const pathname = usePathname();
 
   return (
- <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] w-[254px] shrink-0 flex-col rounded-[28px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-4 shadow-xl backdrop-blur-2xl ">
+ <aside className="fixed top-5 left-5 z-40 flex h-[calc(100vh-2.5rem)] w-[254px] flex-col rounded-[28px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-4 shadow-xl backdrop-blur-2xl">
  <div className="rounded-3xl bg-gradient-to-br from-[#06231f] to-[#14532d] px-5 py-4">
         <Image
           src="/brand/gtation-logo-white.svg"
