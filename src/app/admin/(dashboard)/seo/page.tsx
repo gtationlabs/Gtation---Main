@@ -33,7 +33,7 @@ export default async function AdminSeoPage() {
       where: {
         OR: [
           { description: { contains: "[Placeholder]" } },
-          { client: { contains: "[Placeholder]" } },
+          { clientName: { contains: "[Placeholder]" } },
         ],
       },
     }),

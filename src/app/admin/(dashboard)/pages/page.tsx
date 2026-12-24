@@ -51,7 +51,7 @@ export default async function AdminPagesPage({
         where: {
           OR: [
             { description: { contains: "[Placeholder]" } },
-            { client: { contains: "[Placeholder]" } },
+            { clientName: { contains: "[Placeholder]" } },
           ],
         },
       }),
