@@ -7,11 +7,9 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  // Runtime: Supabase pooler (port 6543, ?pgbouncer=true)
-  url       = env("DATABASE_URL")
-  // Migrations: Supabase direct connection (port 5432)
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  // Prisma 7: connection URLs live in prisma.config.ts (migrations)
+  // and src/lib/db.ts (runtime adapter), not in the schema.
 }
 
 // ---------------------------------------------------------------------------
