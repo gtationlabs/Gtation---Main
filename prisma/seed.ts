@@ -212,6 +212,51 @@ async function seedContent() {
     create: { key: "site", value: site as object },
   });
   console.log("Site settings saved.");
+
+  // Pages & homepage sections for the admin Pages screen.
+  const pages: { slug: string; title: string }[] = [
+    { slug: "home", title: "Home" },
+    { slug: "about", title: "About" },
+    { slug: "services", title: "Services" },
+    { slug: "portfolio", title: "Portfolio" },
+    { slug: "pricing", title: "Packages" },
+    { slug: "blog", title: "Blog" },
+    { slug: "team", title: "Team" },
+    { slug: "career", title: "Career" },
+    { slug: "contact", title: "Contact" },
+    { slug: "privacy", title: "Privacy" },
+    { slug: "terms", title: "Terms" },
+  ];
+  for (const page of pages) {
+    await db.page.upsert({
+      where: { slug: page.slug },
+      update: {},
+      create: page,
+    });
+  }
+  const homePage = await db.page.findUniqueOrThrow({ where: { slug: "home" } });
+  const sections: { key: string; title: string }[] = [
+    { key: "hero", title: "Hero" },
+    { key: "client-logos", title: "Client logos" },
+    { key: "about-intro", title: "About intro" },
+    { key: "services", title: "Services" },
+    { key: "showcase-projects", title: "Showcase projects" },
+    { key: "stats", title: "Stats" },
+    { key: "tools", title: "Tools we use" },
+    { key: "testimonials", title: "Testimonials" },
+    { key: "team", title: "Team" },
+    { key: "faq", title: "FAQ" },
+    { key: "latest-blog", title: "Latest blog" },
+    { key: "footer", title: "Footer" },
+  ];
+  for (const [index, section] of sections.entries()) {
+    await db.section.upsert({
+      where: { pageId_key: { pageId: homePage.id, key: section.key } },
+      update: {},
+      create: { pageId: homePage.id, ...section, sortOrder: index },
+    });
+  }
+  console.log(`Pages in database: ${await db.page.count()}`);
 }
 
 async function main() {

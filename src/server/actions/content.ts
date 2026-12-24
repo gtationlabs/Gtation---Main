@@ -676,3 +676,104 @@ export async function deleteBlogPost(formData: FormData) {
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
 }
+
+/* ------------------------- Pages & Sections ------------------------- */
+
+const pageSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().min(1, "Title is required").max(120),
+  metaTitle: z.string().trim().max(160).optional(),
+  metaDescription: z.string().trim().max(320).optional(),
+  isPublished: z.boolean(),
+});
+
+export async function savePage(formData: FormData) {
+  const user = await requireUser();
+  const parsed = pageSchema.safeParse({
+    id: formData.get("id"),
+    title: formData.get("title"),
+    metaTitle: formData.get("metaTitle") || undefined,
+    metaDescription: formData.get("metaDescription") || undefined,
+    isPublished: formData.get("isPublished") === "on",
+  });
+  if (!parsed.success) return;
+  const { id, ...data } = parsed.data;
+  await db.page.update({
+    where: { id },
+    data: {
+      title: data.title,
+      metaTitle: data.metaTitle ?? null,
+      metaDescription: data.metaDescription ?? null,
+      isPublished: data.isPublished,
+    },
+  });
+  await audit(user.id, "page.save", "Page", id);
+  revalidatePath("/admin/pages");
+}
+
+export async function toggleSection(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const section = await db.section.findUnique({ where: { id } });
+  if (!section) return;
+  await db.section.update({
+    where: { id },
+    data: { isVisible: !section.isVisible },
+  });
+  await audit(user.id, "section.toggle", "Section", id);
+  revalidatePath("/admin/pages");
+}
+
+export async function moveSection(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const direction = formData.get("direction") === "up" ? -1 : 1;
+  if (!id) return;
+  const section = await db.section.findUnique({ where: { id } });
+  if (!section) return;
+  const siblings = await db.section.findMany({
+    where: { pageId: section.pageId },
+    orderBy: { sortOrder: "asc" },
+  });
+  const index = siblings.findIndex((item) => item.id === id);
+  const swapWith = siblings[index + direction];
+  if (!swapWith) return;
+  await db.$transaction([
+    db.section.update({
+      where: { id: section.id },
+      data: { sortOrder: swapWith.sortOrder },
+    }),
+    db.section.update({
+      where: { id: swapWith.id },
+      data: { sortOrder: section.sortOrder },
+    }),
+  ]);
+  await audit(user.id, "section.move", "Section", id);
+  revalidatePath("/admin/pages");
+}
+
+const sectionSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().trim().max(160).optional(),
+  subtitle: z.string().trim().max(500).optional(),
+});
+
+export async function saveSection(formData: FormData) {
+  const user = await requireUser();
+  const parsed = sectionSchema.safeParse({
+    id: formData.get("id"),
+    title: formData.get("title") || undefined,
+    subtitle: formData.get("subtitle") || undefined,
+  });
+  if (!parsed.success) return;
+  await db.section.update({
+    where: { id: parsed.data.id },
+    data: {
+      title: parsed.data.title ?? null,
+      subtitle: parsed.data.subtitle ?? null,
+    },
+  });
+  await audit(user.id, "section.save", "Section", parsed.data.id);
+  revalidatePath("/admin/pages");
+}
