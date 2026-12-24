@@ -80,18 +80,14 @@ export default async function AdminBlogPage({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <FilterTabs
           tabs={[
-            { label: "All posts", href: "/admin/blog", active: filter === "ALL" },
-            {
-              label: "Published",
-              href: "/admin/blog?filter=PUBLISHED",
-              active: filter === "PUBLISHED",
-            },
-            {
-              label: "Draft",
-              href: "/admin/blog?filter=DRAFT",
-              active: filter === "DRAFT",
-            },
+            { key: "ALL", label: "All posts" },
+            { key: "PUBLISHED", label: "Published" },
+            { key: "DRAFT", label: "Draft" },
           ]}
+          active={filter}
+          hrefFor={(key) =>
+            key === "ALL" ? "/admin/blog" : `/admin/blog?filter=${key}`
+          }
         />
         <Link
           href="/admin/blog/new"
