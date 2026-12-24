@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { SubmitButton } from "./SubmitButton";
+
+export { SubmitButton };
+
 /**
  * Shared admin UI primitives — one place for the glass card, filter
  * tabs, form fields and buttons so every screen looks identical.
@@ -50,20 +54,39 @@ export function FilterTabs({
   );
 }
 
+const primaryButtonClass =
+  "flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300";
+
+/**
+ * Primary form button — pending spinner + "Saving…" label and a
+ * brief tick + "Saved" on success come from SubmitButton.
+ */
 export function PrimaryButton({
   children,
   type = "submit",
+  pendingLabel,
+  successLabel,
 }: {
   children: ReactNode;
   type?: "submit" | "button";
+  pendingLabel?: string;
+  successLabel?: string;
 }) {
+  if (type === "button") {
+    return (
+      <button type="button" className={primaryButtonClass}>
+        {children}
+      </button>
+    );
+  }
   return (
-    <button
-      type={type}
- className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
+    <SubmitButton
+      className={primaryButtonClass}
+      pendingLabel={pendingLabel}
+      successLabel={successLabel}
     >
       {children}
-    </button>
+    </SubmitButton>
   );
 }
 
@@ -74,10 +97,14 @@ export function GhostButton({
   children,
   type = "submit",
   href,
+  pendingLabel,
+  successLabel,
 }: {
   children: ReactNode;
   type?: "submit" | "button";
   href?: string;
+  pendingLabel?: string;
+  successLabel?: string;
 }) {
   if (href) {
     return (
@@ -86,13 +113,21 @@ export function GhostButton({
       </Link>
     );
   }
+  if (type === "button") {
+    return (
+      <button type="button" className={ghostButtonClass}>
+        {children}
+      </button>
+    );
+  }
   return (
-    <button
-      type={type}
- className="flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)] text-[var(--admin-text)]"
+    <SubmitButton
+      className={ghostButtonClass}
+      pendingLabel={pendingLabel}
+      successLabel={successLabel}
     >
       {children}
-    </button>
+    </SubmitButton>
   );
 }
 

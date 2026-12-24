@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useActionState, useState } from "react";
-import { Check, ChevronRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Eye, EyeOff, LoaderCircle, ShieldCheck } from "lucide-react";
 
 import { login, type LoginState } from "@/server/actions/auth";
 
@@ -130,8 +130,17 @@ export default function AdminLoginPage() {
                 disabled={pending}
  className="flex items-center justify-center gap-1 rounded-2xl bg-lime-400 px-4 py-3.5 font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300 disabled:opacity-60"
               >
-                {pending ? "Signing in…" : "Sign in"}
- <ChevronRight className="h-4 w-4" />
+                {pending ? (
+                  <>
+                    <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
+                    Signing in…
+                  </>
+                ) : (
+                  <>
+                    Sign in
+                    <ChevronRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LoaderCircle } from "lucide-react";
 import { subscribeNewsletter, type NewsletterState } from "@/app/actions/newsletter";
 import { cn } from "@/lib/cn";
 
@@ -29,8 +29,17 @@ export function NewsletterForm() {
         disabled={pending}
         className="btn-fill inline-flex h-[54px] w-full items-center justify-center gap-1.5 rounded-sm bg-theme font-heading font-bold text-on-theme [--btn-hover-bg:var(--white)] [--btn-hover-tint:rgba(255,255,255,0.3)] hover:text-ink disabled:opacity-60"
       >
-        {pending ? "Subscribing…" : "Subscribe Now"}
-        <ArrowUpRight aria-hidden className="size-4" />
+        {pending ? (
+          <>
+            <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            Subscribing…
+          </>
+        ) : (
+          <>
+            Subscribe Now
+            <ArrowUpRight aria-hidden className="size-4" />
+          </>
+        )}
       </button>
       <p
         id="newsletter-status"

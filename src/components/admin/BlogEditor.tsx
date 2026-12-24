@@ -1,6 +1,6 @@
 import { FileText, Send } from "lucide-react";
 
-import { GlassCard, TextAreaField, TextField } from "@/components/admin/ui";
+import { GlassCard, TextAreaField, TextField, SubmitButton } from "@/components/admin/ui";
 import { ImageField, type MediaPickerItem } from "@/components/admin/ImageField";
 import { saveBlogPost } from "@/server/actions/content";
 
@@ -156,22 +156,20 @@ export function BlogEditor({
             </div>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              type="submit"
+            <SubmitButton
               name="intent"
               value="publish"
               className="flex items-center gap-1.5 rounded-full bg-lime-400 px-5 py-2.5 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
             >
               <Send className="h-4 w-4" /> Publish
-            </button>
-            <button
-              type="submit"
+            </SubmitButton>
+            <SubmitButton
               name="intent"
               value="draft"
               className="flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-5 py-2.5 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]"
             >
               <FileText className="h-4 w-4" /> Save draft
-            </button>
+            </SubmitButton>
           </div>
         </GlassCard>
 

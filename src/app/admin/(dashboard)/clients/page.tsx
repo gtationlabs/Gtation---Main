@@ -11,6 +11,7 @@ import {
   PrimaryButton,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import {
   deleteClient,
@@ -143,19 +144,19 @@ export default async function AdminClientsPage({
               <span className="flex items-center gap-1.5">
                 <form action={toggleClientVisible}>
                   <input type="hidden" name="id" value={client.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Toggle homepage visibility for ${client.name}`}
+                  <SubmitButton
+                    ariaLabel={`Toggle homepage visibility for ${client.name}`}
                     className={`relative h-6 w-11 rounded-full transition ${
                       client.isVisible ? "bg-lime-500" : "bg-[var(--admin-divider)]"
                     }`}
+                    pendingMode="dim"
                   >
                     <span
                       className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
                         client.isVisible ? "left-[22px]" : "left-0.5"
                       }`}
                     />
-                  </button>
+                  </SubmitButton>
                 </form>
                 <Link
                   href={`/admin/clients?edit=${client.id}`}
@@ -173,13 +174,13 @@ export default async function AdminClientsPage({
                 </Link>
                 <form action={deleteClient} data-confirm="Delete this client? This cannot be undone.">
                   <input type="hidden" name="id" value={client.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Delete ${client.name}`}
+                  <SubmitButton
+                    ariaLabel={`Delete ${client.name}`}
                     className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-1.5 text-red-500 transition hover:bg-red-50"
+                    pendingMode="icon"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  </SubmitButton>
                 </form>
               </span>
             </div>

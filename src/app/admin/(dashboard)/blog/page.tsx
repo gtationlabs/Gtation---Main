@@ -3,7 +3,7 @@ import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
-import { FilterTabs, GlassCard } from "@/components/admin/ui";
+import { FilterTabs, GlassCard, SubmitButton } from "@/components/admin/ui";
 import { deleteBlogPost } from "@/server/actions/content";
 
 // Blog list — Pixso layout: KPI cards, status tabs, post table.
@@ -180,13 +180,13 @@ export default async function AdminBlogPage({
                         </Link>
                         <form action={deleteBlogPost} data-confirm="Delete this blog post? This cannot be undone.">
                           <input type="hidden" name="id" value={post.id} />
-                          <button
-                            type="submit"
-                            aria-label={`Delete ${post.title}`}
+                          <SubmitButton
+                            ariaLabel={`Delete ${post.title}`}
                             className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-1.5 text-red-500 transition hover:bg-red-50"
+                            pendingMode="icon"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          </SubmitButton>
                         </form>
                       </span>
                     </td>

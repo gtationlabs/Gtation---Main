@@ -14,6 +14,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import { deleteProject, saveProject } from "@/server/actions/content";
 
@@ -251,13 +252,13 @@ export default async function AdminPortfolioPage({
                     </Link>
                     <form action={deleteProject} data-confirm="Delete this project? This cannot be undone.">
                       <input type="hidden" name="id" value={project.id} />
-                      <button
-                        type="submit"
-                        aria-label={`Delete ${project.title}`}
+                      <SubmitButton
+                        ariaLabel={`Delete ${project.title}`}
  className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-red-500 transition hover:bg-red-50 "
+                        pendingMode="icon"
                       >
  <Trash2 className="h-4 w-4" />
-                      </button>
+                      </SubmitButton>
                     </form>
                   </div>
                 </div>

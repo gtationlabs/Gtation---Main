@@ -12,6 +12,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import { deleteTeamMember, saveTeamMember } from "@/server/actions/content";
 
@@ -199,13 +200,13 @@ export default async function AdminTeamPage({
                 </Link>
                 <form action={deleteTeamMember} data-confirm="Delete this team member? This cannot be undone.">
                   <input type="hidden" name="id" value={member.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Delete ${member.name}`}
+                  <SubmitButton
+                    ariaLabel={`Delete ${member.name}`}
                     className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-red-500 transition hover:bg-red-50"
+                    pendingMode="icon"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
             </article>

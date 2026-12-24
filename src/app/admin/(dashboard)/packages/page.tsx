@@ -10,6 +10,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import {
   deletePackage,
@@ -230,19 +231,19 @@ export default async function AdminPackagesPage({
                 </span>
                 <form action={togglePackagePopular}>
                   <input type="hidden" name="id" value={pkg.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Toggle popular for ${pkg.name}`}
+                  <SubmitButton
+                    ariaLabel={`Toggle popular for ${pkg.name}`}
                     className={`relative h-6 w-11 rounded-full transition ${
                       pkg.isPopular ? "bg-lime-500" : "bg-[var(--admin-divider)]"
                     }`}
+                    pendingMode="dim"
                   >
                     <span
                       className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
                         pkg.isPopular ? "left-[22px]" : "left-0.5"
                       }`}
                     />
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
 
@@ -263,13 +264,13 @@ export default async function AdminPackagesPage({
                 </Link>
                 <form action={deletePackage} data-confirm="Delete this package? This cannot be undone.">
                   <input type="hidden" name="id" value={pkg.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Delete ${pkg.name}`}
+                  <SubmitButton
+                    ariaLabel={`Delete ${pkg.name}`}
                     className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-red-500 transition hover:bg-red-50"
+                    pendingMode="icon"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                  </SubmitButton>
                 </form>
               </div>
             </article>

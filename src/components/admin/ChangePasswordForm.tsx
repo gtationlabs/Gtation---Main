@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { KeyRound, Loader2 } from "lucide-react";
+import { useActionState, useEffect, useState } from "react";
+import { Check, KeyRound, LoaderCircle } from "lucide-react";
 
 import {
   changePassword,
@@ -17,6 +17,14 @@ export function ChangePasswordForm() {
     changePassword,
     initialState,
   );
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!state.success) return;
+    setShowSuccess(true);
+    const timer = setTimeout(() => setShowSuccess(false), 1600);
+    return () => clearTimeout(timer);
+  }, [state.success]);
 
   const inputClass =
     "mt-1.5 w-full rounded-xl border border-[var(--admin-divider)] bg-[var(--admin-input)] px-3.5 py-2.5 text-sm text-[var(--admin-text)] outline-none placeholder:text-[var(--admin-faint)] focus:border-lime-500";
@@ -55,11 +63,21 @@ export function ChangePasswordForm() {
         className="mt-5 flex items-center gap-2 rounded-full bg-lime-400 px-5 py-2.5 text-sm font-bold text-[#0b2e2a] transition hover:bg-lime-300 disabled:opacity-60"
       >
         {pending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <>
+            <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
+            Changing password…
+          </>
+        ) : showSuccess ? (
+          <>
+            <Check aria-hidden className="h-4 w-4 text-lime-700" />
+            Changed
+          </>
         ) : (
-          <KeyRound className="h-4 w-4" />
+          <>
+            <KeyRound className="h-4 w-4" />
+            Change password
+          </>
         )}
-        Change password
       </button>
       {state.error ? (
         <p className="mt-4 rounded-2xl border border-red-300/60 bg-red-100/80 px-4 py-3 text-sm text-red-900 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-200">

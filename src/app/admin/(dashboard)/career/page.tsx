@@ -10,6 +10,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import {
   deleteJobPost,
@@ -76,19 +77,19 @@ export default async function AdminCareerPage({
                     <StatusPill published={job.isPublished} />
                     <form action={toggleJobPublished}>
                       <input type="hidden" name="id" value={job.id} />
-                      <button
-                        type="submit"
-                        aria-label={`Toggle published for ${job.title}`}
+                      <SubmitButton
+                        ariaLabel={`Toggle published for ${job.title}`}
                         className={`relative h-6 w-11 shrink-0 rounded-full transition ${
                           job.isPublished ? "bg-lime-500" : "bg-[var(--admin-divider)]"
                         }`}
+                        pendingMode="dim"
                       >
                         <span
                           className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
                             job.isPublished ? "left-[22px]" : "left-0.5"
                           }`}
                         />
-                      </button>
+                      </SubmitButton>
                     </form>
                     <Link
                       href={`/admin/career?edit=${job.id}`}
@@ -99,13 +100,13 @@ export default async function AdminCareerPage({
                     </Link>
                     <form action={deleteJobPost} data-confirm="Delete this job post? This cannot be undone.">
                       <input type="hidden" name="id" value={job.id} />
-                      <button
-                        type="submit"
-                        aria-label={`Delete ${job.title}`}
+                      <SubmitButton
+                        ariaLabel={`Delete ${job.title}`}
                         className="text-red-500 transition hover:text-red-600"
+                        pendingMode="icon"
                       >
                         <Trash2 className="h-4 w-4" />
-                      </button>
+                      </SubmitButton>
                     </form>
                   </li>
                 ))}

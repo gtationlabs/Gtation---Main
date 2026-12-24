@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+
+import { SubmitButton } from "./SubmitButton";
 import {
   ChartColumn,
   Briefcase,
@@ -152,13 +154,13 @@ export function AdminSidebar({
           </span>
         </span>
         <form action={logout}>
-          <button
-            type="submit"
-            aria-label="Sign out"
+          <SubmitButton
+            ariaLabel="Sign out"
  className="text-[var(--admin-faint)] transition hover:text-[var(--admin-text)]"
+            pendingMode="icon"
           >
  <LogOut className="h-4.5 w-4.5" />
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </aside>

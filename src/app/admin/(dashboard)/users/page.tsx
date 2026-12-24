@@ -12,6 +12,7 @@ import {
   StatusPill,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import { deleteUser, saveUser } from "@/server/actions/system";
 
@@ -114,13 +115,13 @@ export default async function AdminUsersPage({
                 {user.id !== me.id ? (
                   <form action={deleteUser} data-confirm="Delete this user account? This cannot be undone.">
                     <input type="hidden" name="id" value={user.id} />
-                    <button
-                      type="submit"
-                      aria-label={`Delete ${user.name}`}
+                    <SubmitButton
+                      ariaLabel={`Delete ${user.name}`}
                       className="rounded-full p-2 text-red-500 transition hover:bg-red-50"
+                      pendingMode="icon"
                     >
                       <Trash2 className="h-4 w-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                 ) : null}
               </li>

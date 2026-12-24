@@ -18,6 +18,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import {
   moveSection,
@@ -239,44 +240,44 @@ export default async function AdminPagesPage({
                   <form action={moveSection}>
                     <input type="hidden" name="id" value={section.id} />
                     <input type="hidden" name="direction" value="up" />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       disabled={index === 0}
-                      aria-label={`Move ${section.title ?? section.key} up`}
+                      ariaLabel={`Move ${section.title ?? section.key} up`}
                       className="rounded-full p-1.5 text-[var(--admin-muted)] transition hover:bg-[var(--admin-hover)] disabled:opacity-30"
+                      pendingMode="icon"
                     >
                       <ArrowUp className="h-4 w-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                   <form action={moveSection}>
                     <input type="hidden" name="id" value={section.id} />
                     <input type="hidden" name="direction" value="down" />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       disabled={index === sections.length - 1}
-                      aria-label={`Move ${section.title ?? section.key} down`}
+                      ariaLabel={`Move ${section.title ?? section.key} down`}
                       className="rounded-full p-1.5 text-[var(--admin-muted)] transition hover:bg-[var(--admin-hover)] disabled:opacity-30"
+                      pendingMode="icon"
                     >
                       <ArrowDown className="h-4 w-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                   <form action={toggleSection}>
                     <input type="hidden" name="id" value={section.id} />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       role="switch"
-                      aria-checked={section.isVisible}
-                      aria-label={`${section.isVisible ? "Hide" : "Show"} ${section.title ?? section.key}`}
+                      ariaChecked={section.isVisible}
+                      ariaLabel={`${section.isVisible ? "Hide" : "Show"} ${section.title ?? section.key}`}
                       className={`relative h-6 w-11 shrink-0 rounded-full transition ${
                         section.isVisible ? "bg-lime-500" : "bg-[var(--admin-divider)]"
                       }`}
+                      pendingMode="dim"
                     >
                       <span
                         className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
                           section.isVisible ? "left-[22px]" : "left-0.5"
                         }`}
                       />
-                    </button>
+                    </SubmitButton>
                   </form>
                   <Link
                     href={`/admin/pages?editSection=${section.id}`}

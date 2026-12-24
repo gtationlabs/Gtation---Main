@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { storageConfigured } from "@/lib/storage";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { MediaUploader } from "@/components/admin/MediaUploader";
-import { FilterTabs, GlassCard, PrimaryButton } from "@/components/admin/ui";
+import { FilterTabs, GlassCard, PrimaryButton, SubmitButton } from "@/components/admin/ui";
 import { deleteMedia, updateMediaAlt } from "@/server/actions/media";
 
 // Media Library — Pixso layout: drop zone + storage meter, folder
@@ -208,12 +208,11 @@ export default async function AdminMediaPage({
 
               <form action={deleteMedia} className="mt-2" data-confirm="Delete this file? This cannot be undone.">
                 <input type="hidden" name="id" value={selected.id} />
-                <button
-                  type="submit"
+                <SubmitButton
                   className="flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50"
                 >
                   <Trash2 className="h-4 w-4" /> Delete file
-                </button>
+                </SubmitButton>
               </form>
 
               <label className="mt-4 block">

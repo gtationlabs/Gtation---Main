@@ -9,6 +9,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import { deleteFaq, saveFaq, toggleFaqPublished } from "@/server/actions/content";
 
@@ -77,19 +78,19 @@ export default async function AdminFaqPage({
                       </Link>
                       <form action={toggleFaqPublished}>
                         <input type="hidden" name="id" value={faq.id} />
-                        <button
-                          type="submit"
-                          aria-label={`Toggle visibility for: ${faq.question}`}
+                        <SubmitButton
+                          ariaLabel={`Toggle visibility for: ${faq.question}`}
                           className={`relative h-6 w-11 shrink-0 rounded-full transition ${
                             faq.isPublished ? "bg-lime-500" : "bg-[var(--admin-divider)]"
                           }`}
+                          pendingMode="dim"
                         >
                           <span
                             className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
                               faq.isPublished ? "left-[22px]" : "left-0.5"
                             }`}
                           />
-                        </button>
+                        </SubmitButton>
                       </form>
                       <Link
                         href={`/admin/faq?edit=${faq.id}&open=${faq.id}`}
@@ -100,13 +101,13 @@ export default async function AdminFaqPage({
                       </Link>
                       <form action={deleteFaq} data-confirm="Delete this FAQ? This cannot be undone.">
                         <input type="hidden" name="id" value={faq.id} />
-                        <button
-                          type="submit"
-                          aria-label={`Delete: ${faq.question}`}
+                        <SubmitButton
+                          ariaLabel={`Delete: ${faq.question}`}
                           className="text-red-500 transition hover:text-red-600"
+                          pendingMode="icon"
                         >
                           <Trash2 className="h-4 w-4" />
-                        </button>
+                        </SubmitButton>
                       </form>
                       <ChevronDown
                         className={`h-4 w-4 shrink-0 text-[var(--admin-faint)] transition ${

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Loader2, Send } from "lucide-react";
+import { Check, KeyRound, LoaderCircle, Send } from "lucide-react";
 
 import { inviteUser, type InviteResult } from "@/server/actions/system";
 
@@ -13,6 +13,14 @@ export function InviteUserForm() {
   const router = useRouter();
   const [result, setResult] = useState<InviteResult | null>(null);
   const [pending, startTransition] = useTransition();
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!result?.ok) return;
+    setShowSuccess(true);
+    const timer = setTimeout(() => setShowSuccess(false), 1600);
+    return () => clearTimeout(timer);
+  }, [result]);
 
   function submit(formData: FormData) {
     setResult(null);
@@ -55,11 +63,21 @@ export function InviteUserForm() {
         className="mt-5 flex items-center gap-2 rounded-full bg-lime-400 px-5 py-2.5 text-sm font-bold text-[#0b2e2a] transition hover:bg-lime-300 disabled:opacity-60"
       >
         {pending ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <>
+            <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
+            Creating account…
+          </>
+        ) : showSuccess ? (
+          <>
+            <Check aria-hidden className="h-4 w-4 text-lime-700" />
+            Created
+          </>
         ) : (
-          <Send className="h-4 w-4" />
+          <>
+            <Send className="h-4 w-4" />
+            Create account
+          </>
         )}
-        Create account
       </button>
       <p className="mt-3 text-xs leading-relaxed text-[var(--admin-muted)]">
         Nobody can sign up publicly — admin access is invite-only. A temporary

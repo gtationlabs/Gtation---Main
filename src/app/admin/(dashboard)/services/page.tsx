@@ -23,6 +23,7 @@ import {
   TextAreaField,
   TextField,
   ToggleField,
+  SubmitButton,
 } from "@/components/admin/ui";
 import {
   deleteService,
@@ -210,44 +211,44 @@ export default async function AdminServicesPage({
                 <StatusPill published={service.isPublished} />
                 <form action={toggleServiceFeatured}>
                   <input type="hidden" name="id" value={service.id} />
-                  <button
-                    type="submit"
-                    aria-label={`Toggle featured for ${service.title}`}
+                  <SubmitButton
+                    ariaLabel={`Toggle featured for ${service.title}`}
  className={`relative h-6 w-11 rounded-full transition ${
                       service.isFeatured ? "bg-lime-500" : "bg-[var(--admin-divider)] dark:bg-[var(--admin-active)]"
                     }`}
+                    pendingMode="dim"
                   >
                     <span
  className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--admin-card-solid)] shadow transition-all ${
                         service.isFeatured ? "left-[22px]" : "left-0.5"
                       }`}
                     />
-                  </button>
+                  </SubmitButton>
                 </form>
  <span className="flex items-center gap-1">
                   <form action={moveService}>
                     <input type="hidden" name="id" value={service.id} />
                     <input type="hidden" name="direction" value="up" />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       disabled={index === 0}
-                      aria-label={`Move ${service.title} up`}
+                      ariaLabel={`Move ${service.title} up`}
  className="rounded-xl border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-[var(--admin-muted)] transition hover:bg-[var(--admin-hover)] disabled:opacity-30 text-[var(--admin-muted)]"
+                      pendingMode="icon"
                     >
  <ArrowUp className="h-4 w-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                   <form action={moveService}>
                     <input type="hidden" name="id" value={service.id} />
                     <input type="hidden" name="direction" value="down" />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       disabled={index === services.length - 1}
-                      aria-label={`Move ${service.title} down`}
+                      ariaLabel={`Move ${service.title} down`}
  className="rounded-xl border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-[var(--admin-muted)] transition hover:bg-[var(--admin-hover)] disabled:opacity-30 text-[var(--admin-muted)]"
+                      pendingMode="icon"
                     >
  <ArrowDown className="h-4 w-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                   <Link
                     href={`/services/${service.slug}`}
@@ -266,13 +267,13 @@ export default async function AdminServicesPage({
                   </Link>
                   <form action={deleteService} data-confirm="Delete this service? This cannot be undone.">
                     <input type="hidden" name="id" value={service.id} />
-                    <button
-                      type="submit"
-                      aria-label={`Delete ${service.title}`}
+                    <SubmitButton
+                      ariaLabel={`Delete ${service.title}`}
  className="rounded-xl border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-red-500 transition hover:bg-red-50 "
+                      pendingMode="icon"
                     >
  <Trash2 className="h-4 w-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                 </span>
               </li>

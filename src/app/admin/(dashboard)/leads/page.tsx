@@ -11,6 +11,7 @@ import {
 
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
+import { SubmitButton } from "@/components/admin/ui";
 import {
   deleteLead,
   updateLeadNote,
@@ -283,12 +284,11 @@ export default async function AdminLeadsPage({
  className="mt-2 w-full rounded-2xl border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-3 text-sm font-normal outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30"
                 />
               </label>
-              <button
-                type="submit"
- className="mt-2 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-1.5 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]"
+              <SubmitButton
+ className="mt-2 flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-1.5 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]"
               >
                 Save note
-              </button>
+              </SubmitButton>
             </form>
 
  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--admin-divider)] pt-5">
@@ -307,21 +307,19 @@ export default async function AdminLeadsPage({
                     <option value="CLOSED">Closed</option>
                   </select>
                 </label>
-                <button
-                  type="submit"
- className="rounded-full bg-[#0b2e2a] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
+                <SubmitButton
+ className="flex items-center gap-1.5 rounded-full bg-[#0b2e2a] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
                 >
                   Update
-                </button>
+                </SubmitButton>
               </form>
               <form action={deleteLead} data-confirm="Delete this lead? This cannot be undone.">
                 <input type="hidden" name="id" value={selected.id} />
-                <button
-                  type="submit"
+                <SubmitButton
  className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
                 >
  <Trash2 className="h-4 w-4" /> Delete
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </section>
