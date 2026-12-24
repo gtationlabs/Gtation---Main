@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { faqCategories, faqs } from "@/content/faqs";
+import { getSiteClients, getSiteFaqs, getSiteTestimonials } from "@/server/queries/site-content";
 import { faqPageJsonLd } from "@/lib/jsonld";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Button } from "@/components/ui/Button";
@@ -7,9 +7,7 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { FaqTabs } from "@/components/sections/shared/FaqTabs";
 import { Testimonials } from "@/components/sections/shared/Testimonials";
-import { testimonials } from "@/content/testimonials";
 import { BrandSlider } from "@/components/sections/shared/BrandSlider";
-import { clients } from "@/content/clients";
 import { home } from "@/content/home";
 
 export const metadata: Metadata = {
@@ -19,7 +17,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const [faqs, testimonials, clients] = await Promise.all([
+    getSiteFaqs(),
+    getSiteTestimonials(),
+    getSiteClients(),
+  ]);
+  const faqCategories = Array.from(new Set(faqs.map((f) => f.category ?? "General")));
   return (
     <>
       <Breadcrumb title="FAQ" trail={[{ label: "FAQ", href: "/faq" }]} />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BadgeCheck, BriefcaseBusiness, Mail, MapPin } from "lucide-react";
 import { career } from "@/content/career";
+import { getSiteOpenings } from "@/server/queries/site-content";
 import { site } from "@/content/site";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Button } from "@/components/ui/Button";
@@ -13,8 +14,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/career" },
 };
 
-export default function CareerPage() {
-  const { intro, perks, openings, noOpenings } = career;
+export default async function CareerPage() {
+  const { intro, perks, noOpenings } = career;
+  const openings = await getSiteOpenings();
   const cvHref = `mailto:${site.email}?subject=${encodeURIComponent("Job application")}`;
   return (
     <>

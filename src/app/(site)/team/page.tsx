@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { team } from "@/content/team";
+import { getSiteClients, getSiteTeam, getSiteTestimonials } from "@/server/queries/site-content";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { TeamCard } from "@/components/ui/TeamCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { TextMarquee } from "@/components/sections/home/TextMarquee";
 import { Testimonials } from "@/components/sections/shared/Testimonials";
-import { testimonials } from "@/content/testimonials";
 import { BrandSlider } from "@/components/sections/shared/BrandSlider";
-import { clients } from "@/content/clients";
 import { home } from "@/content/home";
 
 export const metadata: Metadata = {
@@ -17,7 +15,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/team" },
 };
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const [team, testimonials, clients] = await Promise.all([
+    getSiteTeam(),
+    getSiteTestimonials(),
+    getSiteClients(),
+  ]);
   return (
     <>
       <Breadcrumb title="Our team" trail={[{ label: "Our team", href: "/team" }]} />

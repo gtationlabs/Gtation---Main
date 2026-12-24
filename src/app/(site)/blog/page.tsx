@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { filterPosts, pageCount, POSTS_PER_PAGE } from "@/lib/posts";
+import { pageCount, POSTS_PER_PAGE } from "@/lib/posts";
+import { getSiteBlogPosts } from "@/server/queries/site-content";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { BlogGrid } from "@/components/sections/blog/BlogGrid";
 import { TextMarquee } from "@/components/sections/home/TextMarquee";
@@ -16,7 +17,17 @@ type Props = { searchParams: Promise<{ q?: string; category?: string; tag?: stri
 export default async function BlogPage({ searchParams }: Props) {
   const { q, category, tag } = await searchParams;
   const filtered = Boolean(q || category || tag);
-  const posts = filterPosts({ q, category, tag });
+  const allPosts = await getSiteBlogPosts();
+  const needle = q?.trim().toLowerCase();
+  const posts = allPosts.filter(
+    (p) =>
+      (!category || p.category === category) &&
+      (!tag || p.tags.includes(tag)) &&
+      (!needle ||
+        [p.title, p.excerpt, p.category, ...p.tags, p.content].some((f) =>
+          f.toLowerCase().includes(needle),
+        )),
+  );
   const heading = filtered
     ? `${posts.length} ${posts.length === 1 ? "article" : "articles"}${q ? ` for “${q}”` : ""}${category ? ` in ${category}` : ""}${tag ? ` tagged ${tag}` : ""}`
     : undefined;

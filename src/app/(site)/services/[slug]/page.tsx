@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { getService, services } from "@/content/services";
+import { getSiteServices } from "@/server/queries/site-content";
 import { site } from "@/content/site";
 import { absoluteUrl } from "@/lib/jsonld";
 import { cn } from "@/lib/cn";
@@ -19,12 +19,14 @@ import { StickySidebar } from "@/components/motion/StickySidebar";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const services = await getSiteServices();
   return services.map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const service = getService((await params).slug);
+  const services = await getSiteServices();
+  const service = services.find((s) => s.slug === (await params).slug);
   if (!service) return {};
   return {
     title: service.title,
@@ -38,7 +40,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function ServiceDetailPage({ params }: Params) {
-  const service = getService((await params).slug);
+  const services = await getSiteServices();
+  const service = services.find((s) => s.slug === (await params).slug);
   if (!service) notFound();
   const href = `/services/${service.slug}`;
 

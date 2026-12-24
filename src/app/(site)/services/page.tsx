@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { services } from "@/content/services";
-import { clients } from "@/content/clients";
+import { getSiteClients, getSiteServices } from "@/server/queries/site-content";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { ServiceGrid } from "@/components/sections/shared/ServiceGrid";
@@ -14,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [services, clients] = await Promise.all([getSiteServices(), getSiteClients()]);
   return (
     <>
       <Breadcrumb title="Our services" trail={[{ label: "Services", href: "/services" }]} />

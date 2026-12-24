@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { personJsonLd } from "@/lib/jsonld";
 import { Mail, Phone } from "lucide-react";
-import { getTeamMember, team } from "@/content/team";
+import { getSiteTeam } from "@/server/queries/site-content";
 import { site } from "@/content/site";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ContactForm } from "@/components/ui/ContactForm";
@@ -14,12 +14,15 @@ import { ImageScale } from "@/components/motion/ImageScale";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return site.features.teamProfiles ? team.map((m) => ({ slug: m.slug })) : [];
+export async function generateStaticParams() {
+  if (!site.features.teamProfiles) return [];
+  const team = await getSiteTeam();
+  return team.map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const member = getTeamMember((await params).slug);
+  const team = await getSiteTeam();
+  const member = team.find((m) => m.slug === (await params).slug);
   if (!member || !site.features.teamProfiles) return {};
   return {
     title: `${member.name}, ${member.role}`,
@@ -29,7 +32,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function TeamMemberPage({ params }: Params) {
-  const member = getTeamMember((await params).slug);
+  const team = await getSiteTeam();
+  const member = team.find((m) => m.slug === (await params).slug);
   if (!member || !site.features.teamProfiles) notFound();
   const href = `/team/${member.slug}`;
 

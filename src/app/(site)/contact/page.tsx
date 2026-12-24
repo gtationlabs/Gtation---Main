@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { Clock, MapPin, Phone } from "lucide-react";
 import { site } from "@/content/site";
-import { services } from "@/content/services";
-import { pricing } from "@/content/pricing";
+import { getSiteClients, getSitePricing, getSiteServices } from "@/server/queries/site-content";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { ContactForm } from "@/components/ui/ContactForm";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { localBusinessJsonLd } from "@/lib/jsonld";
 import { BrandSlider } from "@/components/sections/shared/BrandSlider";
-import { clients } from "@/content/clients";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -21,7 +19,12 @@ type Props = { searchParams: Promise<{ plan?: string; service?: string }> };
 
 export default async function ContactPage({ searchParams }: Props) {
   const { plan, service } = await searchParams;
-  const chosenPlan = pricing.plans.find((p) => p.slug === plan);
+  const [services, plans, clients] = await Promise.all([
+    getSiteServices(),
+    getSitePricing(),
+    getSiteClients(),
+  ]);
+  const chosenPlan = plans.find((p) => p.slug === plan);
   const chosenService = services.find((s) => s.slug === service);
 
   const boxes = [

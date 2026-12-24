@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock, Tag, UserRound } from "lucide-react";
-import { formatPostDate, getAllPosts, getPost } from "@/lib/posts";
+import { formatPostDate } from "@/lib/posts";
+import { getSiteBlogPosts } from "@/server/queries/site-content";
 import { site } from "@/content/site";
 import { absoluteUrl } from "@/lib/jsonld";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -15,12 +16,14 @@ import { BlogSidebar } from "@/components/sections/blog/BlogSidebar";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const posts = await getSiteBlogPosts();
+  return posts.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const post = getPost((await params).slug);
+  const posts = await getSiteBlogPosts();
+  const post = posts.find((p) => p.slug === (await params).slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -37,10 +40,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Params) {
-  const post = getPost((await params).slug);
+  const posts = await getSiteBlogPosts();
+  const post = posts.find((p) => p.slug === (await params).slug);
   if (!post) notFound();
   const href = `/blog/${post.slug}`;
-  const posts = getAllPosts();
   const index = posts.findIndex((p) => p.slug === post.slug);
   const newer = posts[index - 1];
   const older = posts[index + 1];

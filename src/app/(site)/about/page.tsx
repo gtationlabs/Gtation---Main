@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { about } from "@/content/about";
 import { home } from "@/content/home";
-import { team } from "@/content/team";
-import { testimonials } from "@/content/testimonials";
-import { faqs } from "@/content/faqs";
-import { clients } from "@/content/clients";
+import { getSiteClients, getSiteFaqs, getSiteTeam, getSiteTestimonials } from "@/server/queries/site-content";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
@@ -23,7 +20,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [team, testimonials, faqs, clients] = await Promise.all([
+    getSiteTeam(),
+    getSiteTestimonials(),
+    getSiteFaqs(),
+    getSiteClients(),
+  ]);
   return (
     <>
       <Breadcrumb title="About us" trail={[{ label: "About us", href: "/about" }]} />

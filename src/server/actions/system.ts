@@ -158,3 +158,21 @@ export async function saveSiteSettings(formData: FormData) {
   await audit(admin.id, "settings.save", "SiteSetting");
   revalidatePath("/admin/settings");
 }
+
+/* ------------------------------ Publish ------------------------------ */
+
+import { revalidateTag } from "next/cache";
+import { requireUser } from "@/lib/permissions";
+import { SITE_CONTENT_TAG } from "@/server/queries/site-content";
+
+/**
+ * Publish = refresh the public website from the database now.
+ * Content edits save instantly; this clears the cached public
+ * pages so visitors see the latest version immediately.
+ */
+export async function publishSite() {
+  const user = await requireUser();
+  revalidateTag(SITE_CONTENT_TAG);
+  revalidatePath("/", "layout");
+  await audit(user.id, "site.publish", "Site");
+}

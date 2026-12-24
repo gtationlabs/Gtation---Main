@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getProject, projects } from "@/content/projects";
+import { getSiteProjects } from "@/server/queries/site-content";
 import { site } from "@/content/site";
 import { absoluteUrl } from "@/lib/jsonld";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -19,12 +19,14 @@ import { StickySidebar } from "@/components/motion/StickySidebar";
 
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const projects = await getSiteProjects();
   return projects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const project = getProject((await params).slug);
+  const projects = await getSiteProjects();
+  const project = projects.find((p) => p.slug === (await params).slug);
   if (!project) return {};
   return {
     title: project.title,
@@ -35,7 +37,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function ProjectDetailPage({ params }: Params) {
-  const project = getProject((await params).slug);
+  const projects = await getSiteProjects();
+  const project = projects.find((p) => p.slug === (await params).slug);
   if (!project) notFound();
   const href = `/portfolio/${project.slug}`;
   const index = projects.findIndex((p) => p.slug === project.slug);

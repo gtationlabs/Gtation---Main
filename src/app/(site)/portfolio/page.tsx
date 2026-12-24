@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { projectCategories, projects } from "@/content/projects";
+import { getSiteProjects, getSiteTestimonials } from "@/server/queries/site-content";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { PortfolioGrid } from "@/components/sections/shared/PortfolioGrid";
 import { Testimonials } from "@/components/sections/shared/Testimonials";
-import { testimonials } from "@/content/testimonials";
 import { TextMarquee } from "@/components/sections/home/TextMarquee";
 import { home } from "@/content/home";
 
@@ -15,7 +14,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/portfolio" },
 };
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  const [projects, testimonials] = await Promise.all([getSiteProjects(), getSiteTestimonials()]);
+  const projectCategories = Array.from(new Set(projects.map((p) => p.category)));
   return (
     <>
       <Breadcrumb title="Our portfolio" trail={[{ label: "Portfolio", href: "/portfolio" }]} />

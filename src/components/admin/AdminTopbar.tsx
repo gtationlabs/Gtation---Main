@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
+import { publishSite } from "@/server/actions/system";
 
 /**
  * Shared admin top bar: page title, global search (Ctrl/Cmd+K),
@@ -169,22 +170,29 @@ function ThemeToggle() {
 }
 
 function PublishButton() {
-  const [state, setState] = useState<"idle" | "done">("idle");
+  const [state, setState] = useState<"idle" | "publishing" | "done">("idle");
 
   return (
     <button
       type="button"
-      onClick={() => {
-        // Content edits save straight to the database, so there is no
-        // draft queue yet. Phase 10 (public site reads from DB) turns
-        // this into a real publish/revalidate action.
-        setState("done");
+      disabled={state === "publishing"}
+      onClick={async () => {
+        // Edits save to the database instantly; Publish refreshes
+        // the cached public pages so visitors see them right away.
+        setState("publishing");
+        try {
+          await publishSite();
+          setState("done");
+        } catch {
+          setState("idle");
+          return;
+        }
         setTimeout(() => setState("idle"), 2500);
       }}
  className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
     >
  {state === "done" ? <Check className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
-      {state === "done" ? "Saved to database" : "Publish"}
+      {state === "done" ? "Published" : state === "publishing" ? "Publishing…" : "Publish"}
     </button>
   );
 }
