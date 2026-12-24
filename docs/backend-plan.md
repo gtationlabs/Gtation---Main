@@ -13,12 +13,12 @@
 |---|---|---|
 | Repo | একই repo, আলাদা branch `feature/admin-backend` | এক deploy, type safety, CORS ঝামেলা নেই |
 | Backend | Next.js Server Actions + Route Handlers | আলাদা server-এর খরচ/ঝামেলা অকারণ |
-| Database | PostgreSQL (Neon) | Fabriklo-তে ইতিমধ্যে ব্যবহার হচ্ছে, free tier যথেষ্ট |
+| Database | PostgreSQL (Supabase) | Office-এর সিদ্ধান্ত 24 Dec 2026; free tier যথেষ্ট |
 | ORM | Prisma | Toufikul-এর পরিচিত, migration নিরাপদ |
 | Auth | Session cookie (httpOnly) + bcrypt, role-based | Public signup নেই, শুধু admin/editor |
 | Media | Cloudinary (free tier) | ছবি optimization + CDN ফ্রি |
 | Email | Resend | Lead notification-এর জন্য |
-| Hosting | Vercel (বর্তমান) | এক deploy-এ site + admin + API |
+| Hosting | Hostinger (Node.js) | Office-এর সিদ্ধান্ত 24 Dec 2026; এক deploy-এ site + admin + API |
 
 **আলাদা backend কখন লাগবে:** mobile app, public API, বা ভারী background job এলে — তখন আলাদা করা যাবে। এখন না।
 
@@ -101,9 +101,10 @@ prisma/
 
 ## 4. ধাপে ধাপে কাজ (Phase)
 
-### Phase 0 — প্রস্তুতি (office approval দরকার)
-- [ ] Office-কে plan দেখিয়ে approval (database কোথায়, খরচ কার)
-- [ ] Neon project তৈরি (office account-এ হলে ভালো)
+### Phase 0 — প্রস্তুতি
+- [x] Hosting সিদ্ধান্ত: Hostinger-এ frontend+backend, database Supabase (24 Dec 2026)
+- [ ] Supabase project তৈরি (office account-এ হলে ভালো)
+- [ ] Hostinger plan যাচাই: Node.js app support আছে কিনা (shared হলে চলবে না, VPS/Cloud লাগবে)
 - [ ] Cloudinary + Resend account
 - [ ] Branch তৈরি: `feature/admin-backend`
 - [ ] `.env.example` update, আসল secret শুধু Vercel env-এ
@@ -143,10 +144,10 @@ prisma/
 
 | Service | Free tier | কখন paid লাগবে |
 |---|---|---|
-| Neon PostgreSQL | 0.5 GB, যথেষ্ট | data বড় হলে ~$19/মাস |
+| Supabase PostgreSQL | 500 MB, যথেষ্ট | data বড় হলে Pro ~$25/মাস |
 | Cloudinary | 25 credit/মাস | ছবি অনেক হলে |
 | Resend | 3,000 email/মাস | lead বেশি হলে |
-| Vercel | Hobby free | commercial ব্যবহারে Pro $20/মাস বিবেচনা |
+| Hostinger | বিদ্যমান plan | Node.js support-সহ plan লাগবে |
 
 শুরুতে **মোট খরচ প্রায় শূন্য**।
 
@@ -158,14 +159,14 @@ prisma/
 2. **Secret কখনো code/chat-এ নয়** — শুধু Vercel/Neon env-এ।
 3. **Placeholder claim** (SEO #1, +124% traffic ইত্যাদি) database-এ তোলার আগে office-কে দিয়ে যাচাই — ভুয়া সংখ্যা live করা যাবে না।
 4. **Admin password** seed-এর পর সঙ্গে সঙ্গে বদলানো, শক্ত password।
-5. **Backup:** Neon-এর point-in-time restore চালু রাখা।
+5. **Backup:** Supabase-এর daily backup; free tier-এ সীমিত, গুরুত্বপূর্ণ হলে Pro।
 6. Public site ভাঙা যাবে না — Phase 3-তে page ধরে ধরে বদল, প্রতিবার deploy যাচাই।
 
 ---
 
 ## 7. প্রথম সপ্তাহের কাজ (approval পেলে)
 
-1. দিন ১: Neon + Prisma + schema + migration
+1. দিন ১: Supabase + Prisma + schema + migration
 2. দিন ২: Seed script (content migration) + admin user
 3. দিন ৩: Auth + login + admin layout (Pixso style)
 4. দিন ৪: Overview + Leads screen
@@ -175,3 +176,14 @@ prisma/
 ---
 
 *তৈরি: 24 December 2026 — repo যাচাইয়ের ভিত্তিতে (Next.js 15, hardcoded content, backend নেই)। Pixso admin design: https://pixso.net/app/design/RvPgokXh01Q0KkUQMVZIAQ*
+
+
+---
+
+## 8. Deploy সিদ্ধান্ত (24 December 2026)
+
+- **Frontend + Backend:** Hostinger-এ একসাথে (Next.js Node.js server)
+- **Database:** Supabase PostgreSQL
+- **শর্ত:** Hostinger plan-এ Node.js app চালানোর সুবিধা থাকতে হবে। Shared hosting-এ Next.js server চলবে না — VPS/Cloud plan লাগবে। Deploy-এর আগে plan যাচাই বাধ্যতামূলক।
+- **Supabase connection:** Prisma-র জন্য দুটো URL লাগবে — `DATABASE_URL` (pooler, port 6543, `?pgbouncer=true`) runtime-এর জন্য, আর `DIRECT_URL` (port 5432) migration-এর জন্য।
+- **Env variable** Hostinger panel-এ বসবে, code-এ কখনো নয়।
