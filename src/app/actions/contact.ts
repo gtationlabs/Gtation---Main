@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { contactSchema, type ContactResult } from "@/lib/contact-schema";
 import { site } from "@/content/site";
+import { db } from "@/lib/db";
 
 /* Simple in-memory rate limit: 5 submissions per IP per 10 minutes.
    On serverless hosting this is per instance; switch to Upstash Redis for a shared limit. */
@@ -61,6 +62,23 @@ export async function sendContact(input: unknown, turnstileToken?: string): Prom
   }
   if (!(await verifyTurnstile(turnstileToken, ip))) {
     return { ok: false, message: "Spam check failed. Please refresh the page and try again." };
+  }
+
+  // Save to the admin inbox first — a lead must never be lost because
+  // email is not configured or Resend is down.
+  try {
+    await db.lead.create({
+      data: {
+        name: data.name,
+        email: data.email,
+        phone: data.phone || null,
+        service: data.service || data.context || null,
+        message: data.message,
+        source: data.type === "contact" ? "Contact form" : data.type,
+      },
+    });
+  } catch (error) {
+    console.error("[contact] could not save lead", error);
   }
 
   const apiKey = process.env.RESEND_API_KEY;
