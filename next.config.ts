@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
   },
+  experimental: {
+    // Media uploads travel through a Server Action; the default
+    // 1 MB body limit rejects real photos before compression.
+    serverActions: { bodySizeLimit: "25mb" },
+  },
   // Files read with fs at request time must be traced into the server bundle.
   outputFileTracingIncludes: {
     "/**/opengraph-image*": ["./src/assets/og/**"],
