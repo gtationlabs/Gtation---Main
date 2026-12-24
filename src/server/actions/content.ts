@@ -465,3 +465,136 @@ export async function deleteTestimonial(formData: FormData) {
   revalidatePath("/admin/testimonials");
   revalidatePath("/admin");
 }
+
+/* -------------------------------- FAQ --------------------------------- */
+
+const faqSchema = z.object({
+  id: z.string().optional(),
+  question: z.string().trim().min(5).max(200),
+  answer: z.string().trim().min(5).max(2000),
+  category: z.string().trim().max(60).optional(),
+  isPublished: z.boolean(),
+});
+
+export async function saveFaq(formData: FormData) {
+  const user = await requireUser();
+  const parsed = faqSchema.safeParse({
+    id: formData.get("id") || undefined,
+    question: formData.get("question"),
+    answer: formData.get("answer"),
+    category: formData.get("category") || undefined,
+    isPublished: formData.get("isPublished") === "on",
+  });
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const values = {
+    question: data.question,
+    answer: data.answer,
+    category: data.category || null,
+    isPublished: data.isPublished,
+  };
+  if (data.id) {
+    await db.faq.update({ where: { id: data.id }, data: values });
+    await audit(user.id, "faq.update", "Faq", data.id);
+  } else {
+    const count = await db.faq.count();
+    const created = await db.faq.create({ data: { ...values, sortOrder: count } });
+    await audit(user.id, "faq.create", "Faq", created.id);
+  }
+  revalidatePath("/admin/faq");
+  revalidatePath("/admin");
+}
+
+export async function toggleFaqPublished(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const faq = await db.faq.findUnique({ where: { id } });
+  if (!faq) return;
+  await db.faq.update({ where: { id }, data: { isPublished: !faq.isPublished } });
+  await audit(user.id, "faq.published", "Faq", id);
+  revalidatePath("/admin/faq");
+}
+
+export async function deleteFaq(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await db.faq.delete({ where: { id } });
+  await audit(user.id, "faq.delete", "Faq", id);
+  revalidatePath("/admin/faq");
+  revalidatePath("/admin");
+}
+
+/* ------------------------------- Career ------------------------------- */
+
+const jobSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().trim().min(3).max(120),
+  department: z.string().trim().max(80).optional(),
+  location: z.string().trim().max(120).optional(),
+  type: z.string().trim().max(40).optional(),
+  description: z.string().trim().min(10).max(8000),
+  requirements: z.string().trim().max(4000).optional(),
+  deadline: z.string().trim().max(20).optional(),
+  isPublished: z.boolean(),
+});
+
+export async function saveJobPost(formData: FormData) {
+  const user = await requireUser();
+  const parsed = jobSchema.safeParse({
+    id: formData.get("id") || undefined,
+    title: formData.get("title"),
+    department: formData.get("department") || undefined,
+    location: formData.get("location") || undefined,
+    type: formData.get("type") || undefined,
+    description: formData.get("description"),
+    requirements: formData.get("requirements") || undefined,
+    deadline: formData.get("deadline") || undefined,
+    isPublished: formData.get("isPublished") === "on",
+  });
+  if (!parsed.success) return;
+  const data = parsed.data;
+  const deadline = data.deadline ? new Date(data.deadline) : null;
+  const values = {
+    title: data.title,
+    slug: slugify(data.title),
+    department: data.department || null,
+    location: data.location || null,
+    type: data.type || null,
+    description: data.description,
+    requirements: data.requirements || null,
+    deadline: deadline && !Number.isNaN(deadline.getTime()) ? deadline : null,
+    isPublished: data.isPublished,
+  };
+  if (data.id) {
+    await db.jobPost.update({ where: { id: data.id }, data: values });
+    await audit(user.id, "job.update", "JobPost", data.id);
+  } else {
+    const created = await db.jobPost.create({ data: values });
+    await audit(user.id, "job.create", "JobPost", created.id);
+  }
+  revalidatePath("/admin/career");
+  revalidatePath("/admin");
+}
+
+export async function toggleJobPublished(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  const job = await db.jobPost.findUnique({ where: { id } });
+  if (!job) return;
+  await db.jobPost.update({ where: { id }, data: { isPublished: !job.isPublished } });
+  await audit(user.id, "job.published", "JobPost", id);
+  revalidatePath("/admin/career");
+}
+
+export async function deleteJobPost(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  await db.jobPost.delete({ where: { id } });
+  await audit(user.id, "job.delete", "JobPost", id);
+  revalidatePath("/admin/career");
+  revalidatePath("/admin");
+}
