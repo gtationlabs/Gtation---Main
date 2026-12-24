@@ -1,18 +1,181 @@
 // Seed script — run with: npx prisma db seed
 //
-// Phase 1 tasks (not implemented yet):
-// 1. Create the first ADMIN user from ADMIN_EMAIL / ADMIN_PASSWORD env vars.
-// 2. Import existing hardcoded content from src/content/*.ts into the
-//    database (services, portfolio, packages, team, clients,
-//    testimonials, faqs, career, blog posts).
+// 1. Creates the first ADMIN user from ADMIN_EMAIL / ADMIN_PASSWORD env vars.
+// 2. Imports the existing hardcoded content from src/content/*.ts into the
+//    database so the admin panel starts with the real site content.
 //
+// Safe to re-run: every insert is an upsert keyed on slug/email/name.
 // Never hardcode real credentials here — read them from the environment.
 
-async function main() {
-  console.log("Seed not implemented yet — see docs/backend-plan.md Phase 1.");
+import { PrismaClient } from "@prisma/client";
+import bcrypt from "bcryptjs";
+
+import { services } from "../src/content/services";
+import { projects } from "../src/content/projects";
+import { pricing } from "../src/content/pricing";
+import { team } from "../src/content/team";
+import { clients } from "../src/content/clients";
+import { testimonials } from "../src/content/testimonials";
+import { faqs } from "../src/content/faqs";
+import { career } from "../src/content/career";
+import { site } from "../src/content/site";
+
+const db = new PrismaClient();
+
+async function seedAdmin() {
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.log("ADMIN_EMAIL/ADMIN_PASSWORD not set — skipping admin user.");
+    return;
+  }
+  const passwordHash = await bcrypt.hash(password, 12);
+  await db.user.upsert({
+    where: { email },
+    update: { role: "ADMIN", isActive: true },
+    create: { name: "Admin", email, passwordHash, role: "ADMIN" },
+  });
+  console.log(`Admin user ready: ${email}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+async function seedContent() {
+  for (const [i, s] of services.entries()) {
+    const data = {
+      title: s.title,
+      shortDescription: s.excerpt,
+      description: s.intro.join("\n\n"),
+      icon: s.icon,
+      image: s.heroImage.src,
+      features: {
+        checklist: s.checklist,
+        sections: s.sections,
+        steps: s.steps,
+        gallery: s.gallery,
+        faqs: s.faqs,
+      },
+      sortOrder: i,
+      isPublished: true,
+    };
+    await db.service.upsert({ where: { slug: s.slug }, update: data, create: { slug: s.slug, ...data } });
+  }
+  console.log(`Services: ${services.length}`);
+
+  for (const [i, p] of projects.entries()) {
+    const data = {
+      title: p.title,
+      clientName: p.client,
+      category: p.category,
+      description: p.excerpt,
+      coverImage: p.cover.src,
+      gallery: p.gallery,
+      liveUrl: p.website || null,
+      results: { body: p.body, checklist: p.checklist, results: p.results, tags: p.tags, date: p.date, location: p.location, featured: p.featured },
+      sortOrder: i,
+      isPublished: true,
+    };
+    await db.portfolioProject.upsert({ where: { slug: p.slug }, update: data, create: { slug: p.slug, ...data } });
+  }
+  console.log(`Portfolio projects: ${projects.length}`);
+
+  for (const [i, pkg] of pricing.plans.entries()) {
+    const existing = await db.package.findFirst({ where: { name: pkg.name } });
+    const data = {
+      name: pkg.name,
+      price: pkg.monthly,
+      period: "month",
+      features: { description: pkg.description, yearly: pkg.yearly ?? null, items: pkg.features },
+      isPopular: pkg.highlighted,
+      sortOrder: i,
+      isPublished: true,
+    };
+    if (existing) await db.package.update({ where: { id: existing.id }, data });
+    else await db.package.create({ data });
+  }
+  console.log(`Packages: ${pricing.plans.length}`);
+
+  for (const [i, m] of team.entries()) {
+    const existing = await db.teamMember.findFirst({ where: { name: m.name } });
+    const data = {
+      name: m.name,
+      role: m.role,
+      photo: m.photo.src,
+      bio: m.bio,
+      socials: { slug: m.slug, about: m.about, socials: m.socials ?? [] },
+      sortOrder: i,
+      isVisible: true,
+    };
+    if (existing) await db.teamMember.update({ where: { id: existing.id }, data });
+    else await db.teamMember.create({ data });
+  }
+  console.log(`Team members: ${team.length}`);
+
+  for (const [i, c] of clients.entries()) {
+    const existing = await db.client.findFirst({ where: { name: c.name } });
+    const data = { name: c.name, logo: c.logo ?? null, sortOrder: i, isVisible: true };
+    if (existing) await db.client.update({ where: { id: existing.id }, data });
+    else await db.client.create({ data });
+  }
+  console.log(`Clients: ${clients.length}`);
+
+  for (const [i, t] of testimonials.entries()) {
+    const existing = await db.testimonial.findFirst({ where: { clientName: t.name, quote: t.quote } });
+    const data = {
+      clientName: t.name,
+      company: t.company ?? null,
+      role: t.role ?? null,
+      photo: t.avatar.src,
+      quote: t.quote,
+      rating: t.rating ?? null,
+      sortOrder: i,
+      isPublished: true,
+    };
+    if (existing) await db.testimonial.update({ where: { id: existing.id }, data });
+    else await db.testimonial.create({ data });
+  }
+  console.log(`Testimonials: ${testimonials.length}`);
+
+  for (const [i, f] of faqs.entries()) {
+    const existing = await db.faq.findFirst({ where: { question: f.question } });
+    const data = { question: f.question, answer: f.answer, category: f.category ?? null, sortOrder: i, isPublished: true };
+    if (existing) await db.faq.update({ where: { id: existing.id }, data });
+    else await db.faq.create({ data });
+  }
+  console.log(`FAQs: ${faqs.length}`);
+
+  for (const job of career.openings ?? []) {
+    const slug = job.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const data = {
+      title: job.title,
+      department: null,
+      location: job.location,
+      type: job.type,
+      description: job.summary,
+      requirements: null,
+      isPublished: true,
+    };
+    await db.jobPost.upsert({ where: { slug }, update: data, create: { slug, ...data } });
+  }
+  console.log(`Job posts: ${career.openings?.length ?? 0}`);
+
+  await db.siteSetting.upsert({
+    where: { key: "site" },
+    update: { value: site as object },
+    create: { key: "site", value: site as object },
+  });
+  console.log("Site settings saved.");
+}
+
+async function main() {
+  await seedAdmin();
+  await seedContent();
+  console.log("Seed complete.");
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await db.$disconnect();
+  });
