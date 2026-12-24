@@ -203,7 +203,9 @@ html[data-theme="light"] :is(.bg-dark-glow, .on-dark, .dark-island) .logo-dark {
   }
 
   body {
-    overflow-x: hidden;
+    /* clip, not hidden: hidden makes body a scroll container and
+       breaks position: sticky for the admin sidebar/topbar */
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

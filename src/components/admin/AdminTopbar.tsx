@@ -211,7 +211,7 @@ export function AdminTopbar({
 
   return (
     <>
- <div className="flex flex-wrap items-start justify-between gap-4">
+ <div className="sticky top-5 z-30 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] px-6 py-4 shadow-lg backdrop-blur-2xl">
         <div>
  <h1 className="text-3xl font-extrabold text-[var(--admin-text)]">
             {title}
