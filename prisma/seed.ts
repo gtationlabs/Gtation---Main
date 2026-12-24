@@ -7,8 +7,13 @@
 // Safe to re-run: every insert is an upsert keyed on slug/email/name.
 // Never hardcode real credentials here — read them from the environment.
 
+import "dotenv/config";
+import { config as loadEnv } from "dotenv";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+
+loadEnv({ path: ".env.local" });
 
 import { services } from "../src/content/services";
 import { projects } from "../src/content/projects";
@@ -20,7 +25,10 @@ import { faqs } from "../src/content/faqs";
 import { career } from "../src/content/career";
 import { site } from "../src/content/site";
 
-const db = new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
+});
+const db = new PrismaClient({ adapter });
 
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL;
