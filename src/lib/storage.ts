@@ -26,6 +26,7 @@ export const MEDIA_FOLDERS = [
   "portfolio",
   "blog",
   "logos",
+  "services",
   "general",
 ] as const;
 export type MediaFolder = (typeof MEDIA_FOLDERS)[number];

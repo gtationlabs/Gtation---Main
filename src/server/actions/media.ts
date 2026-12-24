@@ -29,7 +29,7 @@ const ALLOWED_TYPES = new Set([
 ]);
 
 export type UploadResult =
-  | { ok: true; uploaded: number; savedBytes: number }
+  | { ok: true; uploaded: number; savedBytes: number; urls: string[] }
   | { ok: false; error: string };
 
 export async function uploadMediaFiles(
@@ -51,6 +51,7 @@ export async function uploadMediaFiles(
 
   let uploaded = 0;
   let savedBytes = 0;
+  const urls: string[] = [];
   for (const file of files) {
     if (!ALLOWED_TYPES.has(file.type)) {
       return {
@@ -84,6 +85,7 @@ export async function uploadMediaFiles(
         },
       });
       uploaded += 1;
+      urls.push(result.url);
       savedBytes += Math.max(0, result.originalSize - result.size);
     } catch (error) {
       return {
@@ -98,7 +100,7 @@ export async function uploadMediaFiles(
 
   revalidatePath("/admin/media");
   revalidatePath("/admin");
-  return { ok: true, uploaded, savedBytes };
+  return { ok: true, uploaded, savedBytes, urls };
 }
 
 const altSchema = z.object({

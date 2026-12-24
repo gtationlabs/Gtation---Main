@@ -12,6 +12,8 @@ import {
 
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
+import { ImageField } from "@/components/admin/ImageField";
+import { getMediaPickerData } from "@/server/queries/media-picker";
 import {
   FilterTabs,
   GhostButton,
@@ -62,6 +64,9 @@ export default async function AdminServicesPage({
     ? await db.service.findUnique({ where: { id: params.edit } })
     : null;
   const showForm = Boolean(editing || params.new);
+  const picker = showForm
+    ? await getMediaPickerData()
+    : { items: [], configured: false };
 
   return (
     <div>
@@ -128,6 +133,17 @@ export default async function AdminServicesPage({
               defaultValue={editing?.icon}
               placeholder="monitor"
             />
+ <div className="md:col-span-2">
+              <ImageField
+                label="Service image"
+                name="image"
+                defaultValue={editing?.image}
+                folder="services"
+                media={picker.items}
+                configured={picker.configured}
+                placeholder="/images/services/cover.jpg"
+              />
+            </div>
  <div className="md:col-span-2">
               <TextAreaField
                 label="Description"

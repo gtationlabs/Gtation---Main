@@ -59,6 +59,15 @@ const serviceSchema = z.object({
   shortDescription: z.string().trim().max(300).optional(),
   description: z.string().trim().max(5000).optional(),
   icon: z.string().trim().max(60).optional(),
+  image: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) => value === "" || value.startsWith("/") || /^https?:\/\//.test(value),
+      "Image must be a path starting with / or an http(s) URL",
+    )
+    .optional(),
   isFeatured: z.boolean(),
   isPublished: z.boolean(),
 });
@@ -72,6 +81,7 @@ export async function saveService(formData: FormData) {
     shortDescription: formData.get("shortDescription") || undefined,
     description: formData.get("description") || undefined,
     icon: formData.get("icon") || undefined,
+    image: formData.get("image") || undefined,
     isFeatured: formData.get("isFeatured") === "on",
     isPublished: formData.get("isPublished") === "on",
   });
@@ -92,6 +102,7 @@ export async function saveService(formData: FormData) {
     shortDescription: data.shortDescription || null,
     description: data.description || null,
     icon: data.icon || null,
+    image: data.image || null,
     isFeatured: data.isFeatured,
     isPublished: data.isPublished,
   };

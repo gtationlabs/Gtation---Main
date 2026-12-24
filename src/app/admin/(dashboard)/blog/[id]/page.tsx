@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { BlogEditor } from "@/components/admin/BlogEditor";
+import { getMediaPickerData } from "@/server/queries/media-picker";
 
 export default async function AdminBlogEditPage({
   params,
@@ -15,6 +16,7 @@ export default async function AdminBlogEditPage({
     include: { author: { select: { name: true } } },
   });
   if (!post) notFound();
+  const picker = await getMediaPickerData();
 
   return (
     <div>
@@ -22,7 +24,11 @@ export default async function AdminBlogEditPage({
         title="Blog Editor"
         subtitle="Write, optimise and publish an article"
       />
-      <BlogEditor post={{ ...post, authorName: post.author?.name ?? null }} />
+      <BlogEditor
+        post={{ ...post, authorName: post.author?.name ?? null }}
+        media={picker.items}
+        configured={picker.configured}
+      />
     </div>
   );
 }

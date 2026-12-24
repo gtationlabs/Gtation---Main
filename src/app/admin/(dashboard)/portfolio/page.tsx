@@ -4,6 +4,8 @@ import { AlertTriangle, Eye, Image as ImageIcon, Pencil, Plus, Trash2 } from "lu
 
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
+import { ImageField } from "@/components/admin/ImageField";
+import { getMediaPickerData } from "@/server/queries/media-picker";
 import {
   FilterTabs,
   GlassCard,
@@ -62,6 +64,9 @@ export default async function AdminPortfolioPage({
     ? await db.portfolioProject.findUnique({ where: { id: params.edit } })
     : null;
   const showForm = Boolean(editing || params.new);
+  const picker = showForm
+    ? await getMediaPickerData()
+    : { items: [], configured: false };
 
   return (
     <div>
@@ -131,10 +136,13 @@ export default async function AdminPortfolioPage({
               defaultValue={editing?.category}
               placeholder="Website Development"
             />
-            <TextField
-              label="Cover image URL"
+            <ImageField
+              label="Cover image"
               name="coverImage"
               defaultValue={editing?.coverImage}
+              folder="portfolio"
+              media={picker.items}
+              configured={picker.configured}
               placeholder="/images/portfolio/cover.jpg"
             />
             <TextField

@@ -4,6 +4,8 @@ import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
+import { ImageField } from "@/components/admin/ImageField";
+import { getMediaPickerData } from "@/server/queries/media-picker";
 import {
   GlassCard,
   PrimaryButton,
@@ -31,6 +33,9 @@ export default async function AdminClientsPage({
     ? await db.client.findUnique({ where: { id: params.edit } })
     : null;
   const showForm = Boolean(editing || params.new);
+  const picker = showForm
+    ? await getMediaPickerData()
+    : { items: [], configured: false };
 
   return (
     <div>
@@ -68,10 +73,13 @@ export default async function AdminClientsPage({
               defaultValue={editing?.name}
               placeholder="Fabriklo"
             />
-            <TextField
-              label="Logo URL (leave empty for text logo)"
+            <ImageField
+              label="Logo (leave empty for text logo)"
               name="logo"
               defaultValue={editing?.logo}
+              folder="logos"
+              media={picker.items}
+              configured={picker.configured}
               placeholder="/images/clients/fabriklo.svg"
             />
             <TextField

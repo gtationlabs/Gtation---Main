@@ -1,6 +1,7 @@
-import { FileText, ImageIcon, Send } from "lucide-react";
+import { FileText, Send } from "lucide-react";
 
 import { GlassCard, TextAreaField, TextField } from "@/components/admin/ui";
+import { ImageField, type MediaPickerItem } from "@/components/admin/ImageField";
 import { saveBlogPost } from "@/server/actions/content";
 
 // Blog Editor — Pixso layout: title + slug line, word count,
@@ -28,7 +29,15 @@ function readTags(value: unknown): string[] {
   return value.filter((tag): tag is string => typeof tag === "string");
 }
 
-export function BlogEditor({ post }: { post: BlogEditorPost | null }) {
+export function BlogEditor({
+  post,
+  media,
+  configured,
+}: {
+  post: BlogEditorPost | null;
+  media: MediaPickerItem[];
+  configured: boolean;
+}) {
   const words = post ? post.content.trim().split(/\s+/).filter(Boolean).length : 0;
   const readMinutes = Math.max(1, Math.round(words / 200));
   const tags = post ? readTags(post.tags) : [];
@@ -95,22 +104,15 @@ export function BlogEditor({ post }: { post: BlogEditorPost | null }) {
           />
         </label>
 
-        <div className="mt-4 rounded-2xl border-2 border-dashed border-[var(--admin-divider)] px-5 py-6 text-center">
-          <ImageIcon className="mx-auto h-6 w-6 text-teal-700" />
-          <p className="mt-2 text-sm font-semibold text-[var(--admin-text)]">
-            Featured image
-          </p>
-          <p className="mt-0.5 text-xs text-[var(--admin-muted)]">
-            {post?.coverImage
-              ? `${post.coverImage} · change the path below to replace`
-              : "Paste an image path or URL below"}
-          </p>
-          <input
+        <div className="mt-4">
+          <ImageField
+            label="Featured image"
             name="coverImage"
-            defaultValue={post?.coverImage ?? ""}
+            defaultValue={post?.coverImage}
+            folder="blog"
+            media={media}
+            configured={configured}
             placeholder="/images/news/post-1.jpg"
-            aria-label="Featured image path or URL"
-            className="mx-auto mt-3 w-full max-w-md rounded-lg border border-[var(--admin-divider)] bg-[var(--admin-input)] px-3 py-2 text-center text-sm text-[var(--admin-text)] outline-none focus:border-lime-500"
           />
         </div>
       </GlassCard>

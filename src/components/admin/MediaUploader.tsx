@@ -13,6 +13,7 @@ const FOLDERS = [
   { key: "portfolio", label: "Portfolio" },
   { key: "blog", label: "Blog" },
   { key: "logos", label: "Logos" },
+  { key: "services", label: "Services" },
 ] as const;
 
 // Drag-and-drop upload zone (Pixso dashed panel). Files are

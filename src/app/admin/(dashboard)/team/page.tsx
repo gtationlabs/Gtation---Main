@@ -4,6 +4,8 @@ import { AlertTriangle, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { db } from "@/lib/db";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
+import { ImageField } from "@/components/admin/ImageField";
+import { getMediaPickerData } from "@/server/queries/media-picker";
 import {
   GlassCard,
   PrimaryButton,
@@ -54,6 +56,9 @@ export default async function AdminTeamPage({
     ? await db.teamMember.findUnique({ where: { id: params.edit } })
     : null;
   const showForm = Boolean(editing || params.new);
+  const picker = showForm
+    ? await getMediaPickerData()
+    : { items: [], configured: false };
 
   return (
     <div>
@@ -92,10 +97,13 @@ export default async function AdminTeamPage({
               placeholder="Sr. Executive, HR & Admin"
             />
             <div className="md:col-span-2">
-              <TextField
-                label="Photo URL"
+              <ImageField
+                label="Photo"
                 name="photo"
                 defaultValue={editing?.photo}
+                folder="team"
+                media={picker.items}
+                configured={picker.configured}
                 placeholder="/images/team/name.jpg"
               />
             </div>
