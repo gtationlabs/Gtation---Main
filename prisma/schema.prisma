@@ -108,6 +108,7 @@ model Service {
   icon             String?
   image            String?
   features         Json?
+  isFeatured       Boolean  @default(false)
   sortOrder        Int      @default(0)
   isPublished      Boolean  @default(true)
   createdAt        DateTime @default(now())

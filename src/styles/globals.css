@@ -2,6 +2,8 @@
 
 /* light:… applies a class only in the light theme */
 @custom-variant light (&:where(html[data-theme="light"] *));
+/* dark:… follows the site theme toggle (data-theme), not the OS setting */
+@custom-variant dark (&:where(html[data-theme="dark"] *));
 
 /* ------------------------------------------------------------------
    Design tokens (docs §5). Change these to rebrand the whole site.

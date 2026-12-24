@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ArrowUp, Moon, Search, Sun } from "lucide-react";
 
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/permissions";
+import { AdminTopbar } from "@/components/admin/AdminTopbar";
 
 // Overview — Pixso layout with real database counts. Traffic chart and
 // analytics arrive in Phase 2; nothing here shows invented numbers.
@@ -52,33 +52,10 @@ export default async function AdminOverviewPage() {
 
   return (
     <div>
-      {/* Top bar */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-emerald-950">Overview</h1>
-          <p className="mt-1 text-sm text-emerald-950/60">
-            Welcome back, {user.name.split(" ")[0]} · GTATION website admin
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-2 rounded-full border border-white/70 bg-white/60 px-4 py-2 text-sm text-emerald-950/50 backdrop-blur-xl md:flex">
-            <Search className="h-4 w-4" />
-            Search…
-            <kbd className="rounded-md bg-emerald-950/5 px-1.5 py-0.5 text-[11px]">Ctrl K</kbd>
-          </span>
-          <span className="flex items-center gap-1 rounded-full border border-white/70 bg-white/60 p-1 backdrop-blur-xl">
-            <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-emerald-950 shadow-sm">
-              <Sun className="h-4 w-4 text-amber-500" /> Light
-            </span>
-            <span className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-emerald-950/50">
-              <Moon className="h-4 w-4" /> Dark
-            </span>
-          </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40">
-            <ArrowUp className="h-4 w-4" /> Publish
-          </span>
-        </div>
-      </div>
+      <AdminTopbar
+        title="Overview"
+        subtitle={`Welcome back, ${user.name.split(" ")[0]} · GTATION website admin`}
+      />
 
       {/* KPI cards */}
       <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">

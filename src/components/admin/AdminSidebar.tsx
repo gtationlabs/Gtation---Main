@@ -83,7 +83,7 @@ export function AdminSidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] w-[254px] shrink-0 flex-col rounded-[28px] border border-white/70 bg-white/55 p-4 shadow-xl backdrop-blur-2xl">
+    <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] w-[254px] shrink-0 flex-col rounded-[28px] border border-white/70 bg-white/55 p-4 shadow-xl backdrop-blur-2xl dark:border-white/10 dark:bg-white/5">
       <div className="rounded-3xl bg-gradient-to-br from-[#06231f] to-[#14532d] px-5 py-4">
         <Image
           src="/brand/gtation-logo-white.svg"
@@ -100,7 +100,7 @@ export function AdminSidebar({
       <nav className="mt-2 flex-1 overflow-y-auto">
         {GROUPS.map((group) => (
           <div key={group.label} className="mt-4">
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-950/40">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-950/40 dark:text-white/40">
               {group.label}
             </p>
             <ul className="mt-1.5 flex flex-col gap-0.5">
@@ -115,8 +115,8 @@ export function AdminSidebar({
                       href={item.href}
                       className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
                         active
-                          ? "bg-white font-semibold text-emerald-950 shadow-sm"
-                          : "font-medium text-emerald-950/70 hover:bg-white/60 hover:text-emerald-950"
+                          ? "bg-white font-semibold text-emerald-950 shadow-sm dark:bg-white/10 dark:text-white"
+                          : "font-medium text-emerald-950/70 hover:bg-white/60 hover:text-emerald-950 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
                       }`}
                     >
                       <item.icon className="h-4.5 w-4.5 shrink-0" />
@@ -135,15 +135,15 @@ export function AdminSidebar({
         ))}
       </nav>
 
-      <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/70 bg-white/70 px-3 py-2.5">
+      <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/70 bg-white/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">
           {initials(userName)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-emerald-950">
+          <span className="block truncate text-sm font-semibold text-emerald-950 dark:text-white">
             {userName}
           </span>
-          <span className="block text-xs capitalize text-emerald-950/50">
+          <span className="block text-xs capitalize text-emerald-950/50 dark:text-white/50">
             {userRole.toLowerCase()}
           </span>
         </span>
