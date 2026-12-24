@@ -31,7 +31,7 @@ const STATUS_STYLE: Record<string, string> = {
   NEW: "bg-lime-100 text-lime-800",
   CONTACTED: "bg-teal-100 text-teal-800",
   QUALIFIED: "bg-emerald-100 text-emerald-800",
-  CLOSED: "bg-emerald-950/10 text-emerald-950/60",
+  CLOSED: "bg-[var(--admin-divider)] text-[var(--admin-muted)]",
 };
 
 function timeAgo(date: Date) {
@@ -90,38 +90,38 @@ export default async function AdminLeadsPage({
       />
 
       {/* KPI cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+ <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-[24px] border border-white/70 bg-white/65 p-5 shadow-sm backdrop-blur-2xl"
+ className="rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-5 shadow-sm backdrop-blur-2xl"
           >
-            <p className="text-sm text-emerald-950/60">{kpi.label}</p>
-            <p className="mt-2 text-4xl font-extrabold text-emerald-950">{kpi.value}</p>
-            <p className="mt-1 text-xs text-emerald-950/50">{kpi.note}</p>
+ <p className="text-sm text-[var(--admin-muted)]">{kpi.label}</p>
+ <p className="mt-2 text-4xl font-extrabold text-[var(--admin-text)]">{kpi.value}</p>
+ <p className="mt-1 text-xs text-[var(--admin-faint)]">{kpi.note}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+ <div className="mt-4 grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {/* Enquiry list */}
-        <section className="rounded-[24px] border border-white/70 bg-white/65 p-6 shadow-sm backdrop-blur-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+ <section className="rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-6 shadow-sm backdrop-blur-2xl">
+ <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-emerald-950">All enquiries</h2>
-              <p className="text-sm text-emerald-950/50">
+ <h2 className="text-lg font-bold text-[var(--admin-text)]">All enquiries</h2>
+ <p className="text-sm text-[var(--admin-faint)]">
                 {total} {total === 1 ? "enquiry" : "enquiries"} in total
               </p>
             </div>
-            <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
               {FILTERS.map((f) => (
                 <Link
                   key={f.key}
                   href={f.key === "ALL" ? "/admin/leads" : `/admin/leads?status=${f.key}`}
-                  className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+ className={`rounded-full px-3.5 py-1.5 text-sm transition ${
                     filter === f.key
                       ? "bg-[#0b2e2a] font-semibold text-white"
-                      : "font-medium text-emerald-950/60 hover:bg-white"
+                      : "font-medium text-[var(--admin-muted)] hover:bg-[var(--admin-hover)]"
                   }`}
                 >
                   {f.label}
@@ -131,44 +131,44 @@ export default async function AdminLeadsPage({
           </div>
 
           {leads.length === 0 ? (
-            <p className="mt-8 rounded-2xl bg-white/70 px-5 py-8 text-center text-sm text-emerald-950/50">
+ <p className="mt-8 rounded-2xl bg-[var(--admin-card)] px-5 py-8 text-center text-sm text-[var(--admin-faint)]">
               No enquiries here yet. When someone submits the website contact
               form, it will appear in this inbox.
             </p>
           ) : (
-            <ul className="mt-4 divide-y divide-emerald-950/5">
+ <ul className="mt-4 divide-y divide-[var(--admin-divider)]">
               {leads.map((lead) => {
                 const active = selected?.id === lead.id;
                 return (
                   <li key={lead.id}>
                     <Link
                       href={`/admin/leads?${filter !== "ALL" ? `status=${filter}&` : ""}lead=${lead.id}`}
-                      className={`grid grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_auto_auto] items-center gap-3 rounded-2xl px-3 py-3 transition ${
-                        active ? "bg-lime-100/70" : "hover:bg-white/70"
+ className={`grid grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_auto_auto] items-center gap-3 rounded-2xl px-3 py-3 transition ${
+                        active ? "bg-lime-100/70" : "hover:bg-[var(--admin-card)]"
                       }`}
                     >
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-emerald-950">
+ <span className="min-w-0">
+ <span className="block truncate text-sm font-semibold text-[var(--admin-text)]">
                           {lead.name}
                         </span>
-                        <span className="block truncate text-xs text-emerald-950/50">
+ <span className="block truncate text-xs text-[var(--admin-faint)]">
                           {lead.service ?? lead.company ?? "General enquiry"}
                         </span>
                       </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm text-emerald-950/80">
+ <span className="min-w-0">
+ <span className="block truncate text-sm text-[var(--admin-text)]">
                           {lead.phone ?? lead.email ?? "—"}
                         </span>
-                        <span className="block truncate text-xs capitalize text-emerald-950/50">
+ <span className="block truncate text-xs capitalize text-[var(--admin-faint)]">
                           {lead.source} · {timeAgo(lead.createdAt)}
                         </span>
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_STYLE[lead.status]}`}
+ className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_STYLE[lead.status]}`}
                       >
                         {lead.status.toLowerCase()}
                       </span>
-                      <Eye className="h-4 w-4 text-emerald-950/40" />
+ <Eye className="h-4 w-4 text-[var(--admin-faint)]" />
                     </Link>
                   </li>
                 );
@@ -179,58 +179,58 @@ export default async function AdminLeadsPage({
 
         {/* Detail panel */}
         {selected ? (
-          <section className="rounded-[24px] border border-white/70 bg-white/65 p-6 shadow-sm backdrop-blur-2xl">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-800">
+ <section className="rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-6 shadow-sm backdrop-blur-2xl">
+ <div className="flex items-start gap-3">
+ <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-800">
                 {initials(selected.name)}
               </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate text-lg font-bold text-emerald-950">
+ <div className="min-w-0 flex-1">
+ <h2 className="truncate text-lg font-bold text-[var(--admin-text)]">
                   {selected.name}
                 </h2>
-                <p className="truncate text-sm text-emerald-950/50">
+ <p className="truncate text-sm text-[var(--admin-faint)]">
                   {selected.service ?? "General enquiry"} · {timeAgo(selected.createdAt)}
                 </p>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_STYLE[selected.status]}`}
+ className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_STYLE[selected.status]}`}
               >
                 {selected.status.toLowerCase()}
               </span>
             </div>
 
             {selected.message ? (
-              <blockquote className="mt-5 rounded-2xl bg-white/80 px-5 py-4 text-sm leading-relaxed text-emerald-950/80">
+ <blockquote className="mt-5 rounded-2xl bg-[var(--admin-card)] px-5 py-4 text-sm leading-relaxed text-[var(--admin-text)]">
                 “{selected.message}”
               </blockquote>
             ) : null}
 
-            <ul className="mt-5 flex flex-col gap-3 text-sm">
+ <ul className="mt-5 flex flex-col gap-3 text-sm">
               {selected.phone ? (
-                <li className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-teal-700" />
+ <li className="flex items-center gap-3">
+ <Phone className="h-4 w-4 text-teal-700" />
                   <span>
-                    <span className="block font-semibold text-emerald-950">{selected.phone}</span>
-                    <span className="block text-xs text-emerald-950/50">Phone / WhatsApp</span>
+ <span className="block font-semibold text-[var(--admin-text)]">{selected.phone}</span>
+ <span className="block text-xs text-[var(--admin-faint)]">Phone / WhatsApp</span>
                   </span>
                 </li>
               ) : null}
               {selected.email ? (
-                <li className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-teal-700" />
+ <li className="flex items-center gap-3">
+ <Mail className="h-4 w-4 text-teal-700" />
                   <span>
-                    <span className="block font-semibold text-emerald-950">{selected.email}</span>
-                    <span className="block text-xs text-emerald-950/50">Email</span>
+ <span className="block font-semibold text-[var(--admin-text)]">{selected.email}</span>
+ <span className="block text-xs text-[var(--admin-faint)]">Email</span>
                   </span>
                 </li>
               ) : null}
-              <li className="flex items-center gap-3">
-                <Globe className="h-4 w-4 text-teal-700" />
+ <li className="flex items-center gap-3">
+ <Globe className="h-4 w-4 text-teal-700" />
                 <span>
-                  <span className="block font-semibold capitalize text-emerald-950">
+ <span className="block font-semibold capitalize text-[var(--admin-text)]">
                     {selected.source}
                   </span>
-                  <span className="block text-xs text-emerald-950/50">
+ <span className="block text-xs text-[var(--admin-faint)]">
                     {selected.createdAt.toLocaleString("en-GB", {
                       day: "numeric",
                       month: "short",
@@ -242,13 +242,13 @@ export default async function AdminLeadsPage({
               </li>
             </ul>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+ <div className="mt-6 flex flex-wrap gap-2">
               {selected.email ? (
                 <a
                   href={`mailto:${selected.email}`}
-                  className="flex items-center gap-2 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
+ className="flex items-center gap-2 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
                 >
-                  <Send className="h-4 w-4" /> Reply
+ <Send className="h-4 w-4" /> Reply
                 </a>
               ) : null}
               {selected.phone ? (
@@ -257,49 +257,49 @@ export default async function AdminLeadsPage({
                     href={`https://wa.me/${selected.phone.replace(/[^\d]/g, "")}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 rounded-full border border-emerald-950/10 bg-white px-4 py-2 text-sm font-medium text-emerald-950 transition hover:bg-lime-50"
+ className="flex items-center gap-2 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]"
                   >
-                    <MessageCircle className="h-4 w-4" /> WhatsApp
+ <MessageCircle className="h-4 w-4" /> WhatsApp
                   </a>
                   <a
                     href={`tel:${selected.phone}`}
-                    className="flex items-center gap-2 rounded-full border border-emerald-950/10 bg-white px-4 py-2 text-sm font-medium text-emerald-950 transition hover:bg-lime-50"
+ className="flex items-center gap-2 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]"
                   >
-                    <Phone className="h-4 w-4" /> Call
+ <Phone className="h-4 w-4" /> Call
                   </a>
                 </>
               ) : null}
             </div>
 
-            <form action={updateLeadNote} className="mt-6">
+ <form action={updateLeadNote} className="mt-6">
               <input type="hidden" name="id" value={selected.id} />
-              <label className="text-sm font-semibold text-emerald-950">
+ <label className="text-sm font-semibold text-[var(--admin-text)]">
                 Internal note
                 <textarea
                   name="note"
                   rows={2}
                   defaultValue={selected.note ?? ""}
                   placeholder="Add a note for the team…"
-                  className="mt-2 w-full rounded-2xl border border-emerald-950/10 bg-white px-4 py-3 text-sm font-normal outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30"
+ className="mt-2 w-full rounded-2xl border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-3 text-sm font-normal outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30"
                 />
               </label>
               <button
                 type="submit"
-                className="mt-2 rounded-full border border-emerald-950/10 bg-white px-4 py-1.5 text-sm font-medium text-emerald-950 transition hover:bg-lime-50"
+ className="mt-2 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-1.5 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)]"
               >
                 Save note
               </button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-emerald-950/5 pt-5">
-              <form action={updateLeadStatus} className="flex items-center gap-2">
+ <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--admin-divider)] pt-5">
+ <form action={updateLeadStatus} className="flex items-center gap-2">
                 <input type="hidden" name="id" value={selected.id} />
-                <label className="text-sm font-semibold text-emerald-950">
+ <label className="text-sm font-semibold text-[var(--admin-text)]">
                   Status
                   <select
                     name="status"
                     defaultValue={selected.status}
-                    className="ml-2 rounded-full border border-emerald-950/10 bg-white px-3 py-1.5 text-sm font-medium outline-none"
+ className="ml-2 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-3 py-1.5 text-sm font-medium outline-none"
                   >
                     <option value="NEW">New</option>
                     <option value="CONTACTED">Contacted</option>
@@ -309,7 +309,7 @@ export default async function AdminLeadsPage({
                 </label>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#0b2e2a] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
+ className="rounded-full bg-[#0b2e2a] px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
                 >
                   Update
                 </button>
@@ -318,9 +318,9 @@ export default async function AdminLeadsPage({
                 <input type="hidden" name="id" value={selected.id} />
                 <button
                   type="submit"
-                  className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+ className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
                 >
-                  <Trash2 className="h-4 w-4" /> Delete
+ <Trash2 className="h-4 w-4" /> Delete
                 </button>
               </form>
             </div>

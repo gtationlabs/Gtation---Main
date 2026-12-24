@@ -71,8 +71,8 @@ export default async function AdminPortfolioPage({
       />
 
       {placeholderCount > 0 ? (
-        <p className="mt-6 flex items-center gap-2.5 rounded-2xl border border-amber-300/60 bg-amber-100/80 px-5 py-3.5 text-sm text-amber-900 backdrop-blur-xl dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
-          <AlertTriangle className="h-4.5 w-4.5 shrink-0" />
+ <p className="mt-6 flex items-center gap-2.5 rounded-2xl border border-amber-300/60 bg-amber-100/80 px-5 py-3.5 text-sm text-amber-900 backdrop-blur-xl dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200">
+ <AlertTriangle className="h-4.5 w-4.5 shrink-0" />
           <span>
             <strong>
               {placeholderCount} {placeholderCount === 1 ? "project" : "projects"} still
@@ -83,7 +83,7 @@ export default async function AdminPortfolioPage({
         </p>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+ <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <FilterTabs
           tabs={CATEGORIES.map((c) => ({ key: c, label: c }))}
           active={category}
@@ -93,18 +93,18 @@ export default async function AdminPortfolioPage({
         />
         <Link
           href="/admin/portfolio?new=1"
-          className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
+ className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
         >
-          <Plus className="h-4 w-4" /> Add project
+ <Plus className="h-4 w-4" /> Add project
         </Link>
       </div>
 
       {showForm ? (
-        <GlassCard className="mt-4">
-          <h2 className="text-lg font-bold text-emerald-950 dark:text-white">
+ <GlassCard className="mt-4">
+ <h2 className="text-lg font-bold text-[var(--admin-text)]">
             {editing ? `Edit — ${editing.title}` : "Add a new project"}
           </h2>
-          <form action={saveProject} className="mt-5 grid gap-4 md:grid-cols-2">
+ <form action={saveProject} className="mt-5 grid gap-4 md:grid-cols-2">
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
             <TextField
               label="Title"
@@ -143,7 +143,7 @@ export default async function AdminPortfolioPage({
               defaultValue={editing?.liveUrl}
               placeholder="https://client-website.com"
             />
-            <div className="md:col-span-2">
+ <div className="md:col-span-2">
               <TextAreaField
                 label="Description / results"
                 name="description"
@@ -152,18 +152,18 @@ export default async function AdminPortfolioPage({
                 placeholder="What was done and what result it brought…"
               />
             </div>
-            <div className="md:col-span-2">
+ <div className="md:col-span-2">
               <ToggleField
                 label="Published"
                 name="isPublished"
                 defaultChecked={editing?.isPublished ?? true}
               />
             </div>
-            <div className="flex items-center gap-2 md:col-span-2">
+ <div className="flex items-center gap-2 md:col-span-2">
               <PrimaryButton>{editing ? "Save changes" : "Add project"}</PrimaryButton>
               <Link
                 href="/admin/portfolio"
-                className="rounded-full px-4 py-2 text-sm font-medium text-emerald-950/60 transition hover:bg-white dark:text-white/60"
+ className="rounded-full px-4 py-2 text-sm font-medium text-[var(--admin-muted)] transition hover:bg-[var(--admin-hover)] text-[var(--admin-muted)]"
               >
                 Cancel
               </Link>
@@ -173,82 +173,82 @@ export default async function AdminPortfolioPage({
       ) : null}
 
       {projects.length === 0 ? (
-        <GlassCard className="mt-4">
-          <p className="py-8 text-center text-sm text-emerald-950/50 dark:text-white/50">
+ <GlassCard className="mt-4">
+ <p className="py-8 text-center text-sm text-[var(--admin-faint)]">
             No projects in this category yet.
           </p>
         </GlassCard>
       ) : (
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+ <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {projects.map((project, index) => {
             const placeholder = isPlaceholder(project.clientName, project.description);
             return (
               <article
                 key={project.id}
-                className="overflow-hidden rounded-[24px] border border-white/70 bg-white/65 shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-white/5"
+ className="overflow-hidden rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] shadow-sm backdrop-blur-2xl "
               >
                 <div
-                  className={`relative flex h-44 items-center justify-center bg-gradient-to-br ${COVER_TINTS[index % COVER_TINTS.length]}`}
+ className={`relative flex h-44 items-center justify-center bg-gradient-to-br ${COVER_TINTS[index % COVER_TINTS.length]}`}
                 >
                   {project.coverImage ? (
                     <Image
                       src={project.coverImage}
                       alt={project.title}
                       fill
-                      className="object-cover"
+ className="object-cover"
                       unoptimized={project.coverImage.startsWith("http")}
                     />
                   ) : (
-                    <ImageIcon className="h-9 w-9 text-teal-800/60" />
+ <ImageIcon className="h-9 w-9 text-teal-800/60" />
                   )}
                 </div>
-                <div className="p-5">
-                  <div className="flex flex-wrap items-center gap-1.5">
+ <div className="p-5">
+ <div className="flex flex-wrap items-center gap-1.5">
                     {project.category ? (
-                      <span className="rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-semibold text-teal-800">
+ <span className="rounded-full bg-teal-100 px-2.5 py-1 text-[11px] font-semibold text-teal-800">
                         {project.category}
                       </span>
                     ) : null}
                     {placeholder ? (
-                      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+ <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
                         Placeholder copy
                       </span>
                     ) : null}
                     <StatusPill published={project.isPublished} />
                   </div>
-                  <h2 className="mt-3 text-base font-bold text-emerald-950 dark:text-white">
+ <h2 className="mt-3 text-base font-bold text-[var(--admin-text)]">
                     {project.title}
                   </h2>
-                  <p className="mt-1 truncate text-sm text-emerald-950/50 dark:text-white/50">
+ <p className="mt-1 truncate text-sm text-[var(--admin-faint)]">
                     Client:{" "}
-                    <span className={placeholder ? "font-semibold text-red-500" : ""}>
+ <span className={placeholder ? "font-semibold text-red-500" : ""}>
                       {project.clientName ?? "—"}
                     </span>
                     {placeholder ? " — replace with real client" : ""}
                   </p>
-                  <div className="mt-4 flex items-center gap-1.5">
+ <div className="mt-4 flex items-center gap-1.5">
                     <Link
                       href={`/admin/portfolio?edit=${project.id}`}
-                      className="flex items-center gap-1.5 rounded-full border border-emerald-950/10 bg-white px-3.5 py-1.5 text-sm font-medium text-emerald-950 transition hover:bg-lime-50 dark:border-white/10 dark:bg-white/10 dark:text-white"
+ className="flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-3.5 py-1.5 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)] text-[var(--admin-text)]"
                     >
-                      <Pencil className="h-3.5 w-3.5" /> Edit project
+ <Pencil className="h-3.5 w-3.5" /> Edit project
                     </Link>
                     <Link
                       href={`/portfolio/${project.slug}`}
                       target="_blank"
                       aria-label={`View ${project.title} on the website`}
-                      className="rounded-full border border-emerald-950/10 bg-white p-2 text-emerald-950/60 transition hover:bg-lime-50 dark:border-white/10 dark:bg-white/10 dark:text-white/60"
+ className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-[var(--admin-muted)] transition hover:bg-[var(--admin-hover)] text-[var(--admin-muted)]"
                     >
-                      <Eye className="h-4 w-4" />
+ <Eye className="h-4 w-4" />
                     </Link>
                     <form action={deleteProject}>
                       <input type="hidden" name="id" value={project.id} />
                       <button
                         type="submit"
                         aria-label={`Delete ${project.title}`}
-                        className="rounded-full border border-emerald-950/10 bg-white p-2 text-red-500 transition hover:bg-red-50 dark:border-white/10 dark:bg-white/10"
+ className="rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] p-2 text-red-500 transition hover:bg-red-50 "
                       >
-                        <Trash2 className="h-4 w-4" />
+ <Trash2 className="h-4 w-4" />
                       </button>
                     </form>
                   </div>

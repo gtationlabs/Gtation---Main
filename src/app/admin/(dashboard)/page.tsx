@@ -58,35 +58,35 @@ export default async function AdminOverviewPage() {
       />
 
       {/* KPI cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+ <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-[24px] border border-white/70 bg-white/65 p-5 shadow-sm backdrop-blur-2xl"
+ className="rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-5 shadow-sm backdrop-blur-2xl"
           >
-            <p className="text-sm text-emerald-950/60">{kpi.label}</p>
-            <p className="mt-2 text-4xl font-extrabold text-emerald-950">{kpi.value}</p>
-            <p className="mt-1 text-xs text-emerald-950/50">{kpi.note}</p>
+ <p className="text-sm text-[var(--admin-muted)]">{kpi.label}</p>
+ <p className="mt-2 text-4xl font-extrabold text-[var(--admin-text)]">{kpi.value}</p>
+ <p className="mt-1 text-xs text-[var(--admin-faint)]">{kpi.note}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+ <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {/* Website content */}
-        <section className="rounded-[24px] border border-white/70 bg-white/65 p-6 shadow-sm backdrop-blur-2xl">
-          <h2 className="text-lg font-bold text-emerald-950">Website content</h2>
-          <p className="text-sm text-emerald-950/50">
+ <section className="rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-6 shadow-sm backdrop-blur-2xl">
+ <h2 className="text-lg font-bold text-[var(--admin-text)]">Website content</h2>
+ <p className="text-sm text-[var(--admin-faint)]">
             What is live in the database right now.
           </p>
-          <ul className="mt-4 divide-y divide-emerald-950/5">
+ <ul className="mt-4 divide-y divide-[var(--admin-divider)]">
             {contentRows.map((row) => (
               <li key={row.label}>
                 <Link
                   href={row.href}
-                  className="flex items-center justify-between py-3 text-sm transition hover:text-teal-700"
+ className="flex items-center justify-between py-3 text-sm transition hover:text-teal-700"
                 >
-                  <span className="font-semibold text-emerald-950">{row.label}</span>
-                  <span className="text-emerald-950/50">{row.detail}</span>
+ <span className="font-semibold text-[var(--admin-text)]">{row.label}</span>
+ <span className="text-[var(--admin-faint)]">{row.detail}</span>
                 </Link>
               </li>
             ))}
@@ -94,33 +94,33 @@ export default async function AdminOverviewPage() {
         </section>
 
         {/* Recent enquiries */}
-        <section className="rounded-[24px] border border-white/70 bg-white/65 p-6 shadow-sm backdrop-blur-2xl">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-emerald-950">Recent enquiries</h2>
-            <Link href="/admin/leads" className="text-sm font-medium text-teal-700">
+ <section className="rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-6 shadow-sm backdrop-blur-2xl">
+ <div className="flex items-center justify-between">
+ <h2 className="text-lg font-bold text-[var(--admin-text)]">Recent enquiries</h2>
+ <Link href="/admin/leads" className="text-sm font-medium text-teal-700">
               View all
             </Link>
           </div>
           {recentLeads.length === 0 ? (
-            <p className="mt-4 text-sm text-emerald-950/50">
+ <p className="mt-4 text-sm text-[var(--admin-faint)]">
               No enquiries yet. New contact-form messages will appear here.
             </p>
           ) : (
-            <ul className="mt-4 flex flex-col gap-4">
+ <ul className="mt-4 flex flex-col gap-4">
               {recentLeads.map((lead) => (
-                <li key={lead.id} className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">
+ <li key={lead.id} className="flex items-center gap-3">
+ <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">
                     {lead.name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-emerald-950">
+ <span className="min-w-0 flex-1">
+ <span className="block truncate text-sm font-semibold text-[var(--admin-text)]">
                       {lead.name}
                     </span>
-                    <span className="block truncate text-xs text-emerald-950/50">
+ <span className="block truncate text-xs text-[var(--admin-faint)]">
                       {lead.service ?? lead.source}
                     </span>
                   </span>
-                  <span className="rounded-full bg-lime-100 px-2.5 py-1 text-[11px] font-semibold capitalize text-lime-800">
+ <span className="rounded-full bg-lime-100 px-2.5 py-1 text-[11px] font-semibold capitalize text-lime-800">
                     {lead.status.toLowerCase()}
                   </span>
                 </li>

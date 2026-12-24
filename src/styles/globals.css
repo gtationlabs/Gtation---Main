@@ -706,3 +706,36 @@ html[data-preloaded] .preloader {
 .split-char {
   text-transform: none;
 }
+
+/* ------------------------------------------------------------------
+   Admin panel design tokens (Pixso GTATION Admin Dashboard).
+   Components use these variables so light/dark stay consistent.
+   ------------------------------------------------------------------ */
+:root {
+  --admin-bg: #e8f3ec;
+  --admin-card: rgba(255, 255, 255, 0.65);
+  --admin-card-solid: #ffffff;
+  --admin-border: rgba(255, 255, 255, 0.7);
+  --admin-text: #022c22;
+  --admin-muted: rgba(2, 44, 34, 0.6);
+  --admin-faint: rgba(2, 44, 34, 0.45);
+  --admin-hover: rgba(255, 255, 255, 0.75);
+  --admin-active: #ffffff;
+  --admin-input: #ffffff;
+  --admin-divider: rgba(2, 44, 34, 0.07);
+  --admin-chip: rgba(255, 255, 255, 0.6);
+}
+html[data-theme="dark"] {
+  --admin-bg: #05100c;
+  --admin-card: rgba(13, 34, 26, 0.72);
+  --admin-card-solid: #0d221a;
+  --admin-border: rgba(163, 230, 53, 0.14);
+  --admin-text: #ecfdf5;
+  --admin-muted: rgba(236, 253, 245, 0.62);
+  --admin-faint: rgba(236, 253, 245, 0.45);
+  --admin-hover: rgba(163, 230, 53, 0.08);
+  --admin-active: rgba(163, 230, 53, 0.16);
+  --admin-input: rgba(255, 255, 255, 0.06);
+  --admin-divider: rgba(236, 253, 245, 0.08);
+  --admin-chip: rgba(255, 255, 255, 0.06);
+}

@@ -7,14 +7,14 @@ import type { ReactNode } from "react";
 
 export function GlassCard({
   children,
-  className = "",
+ className = "",
 }: {
   children: ReactNode;
-  className?: string;
+ className?: string;
 }) {
   return (
     <section
-      className={`rounded-[24px] border border-white/70 bg-white/65 p-6 shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-white/5 ${className}`}
+ className={`rounded-[24px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-6 shadow-sm backdrop-blur-2xl ${className}`}
     >
       {children}
     </section>
@@ -31,15 +31,15 @@ export function FilterTabs({
   hrefFor: (key: string) => string;
 }) {
   return (
-    <div className="flex flex-wrap gap-1">
+ <div className="flex flex-wrap gap-1">
       {tabs.map((tab) => (
         <a
           key={tab.key}
           href={hrefFor(tab.key)}
-          className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+ className={`rounded-full px-3.5 py-1.5 text-sm transition ${
             active === tab.key
               ? "bg-[#0b2e2a] font-semibold text-white"
-              : "bg-white/60 font-medium text-emerald-950/60 backdrop-blur-xl hover:bg-white dark:bg-white/10 dark:text-white/60"
+              : "bg-[var(--admin-chip)] font-medium text-[var(--admin-muted)] backdrop-blur-xl hover:bg-[var(--admin-hover)]  text-[var(--admin-muted)]"
           }`}
         >
           {tab.label}
@@ -59,7 +59,7 @@ export function PrimaryButton({
   return (
     <button
       type={type}
-      className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
+ className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
     >
       {children}
     </button>
@@ -76,7 +76,7 @@ export function GhostButton({
   return (
     <button
       type={type}
-      className="flex items-center gap-1.5 rounded-full border border-emerald-950/10 bg-white px-4 py-2 text-sm font-medium text-emerald-950 transition hover:bg-lime-50 dark:border-white/10 dark:bg-white/10 dark:text-white"
+ className="flex items-center gap-1.5 rounded-full border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2 text-sm font-medium text-[var(--admin-text)] transition hover:bg-[var(--admin-hover)] text-[var(--admin-text)]"
     >
       {children}
     </button>
@@ -84,7 +84,7 @@ export function GhostButton({
 }
 
 const fieldClass =
-  "mt-1.5 w-full rounded-xl border border-emerald-950/10 bg-white px-4 py-2.5 text-sm font-normal text-emerald-950 outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30 dark:border-white/10 dark:bg-white/10 dark:text-white";
+  "mt-1.5 w-full rounded-xl border border-[var(--admin-divider)] bg-[var(--admin-card-solid)] px-4 py-2.5 text-sm font-normal text-[var(--admin-text)] outline-none transition focus:border-lime-500 focus:ring-2 focus:ring-lime-400/30  text-[var(--admin-text)]";
 
 export function TextField({
   label,
@@ -100,14 +100,14 @@ export function TextField({
   required?: boolean;
 }) {
   return (
-    <label className="block text-sm font-semibold text-emerald-950 dark:text-white">
+ <label className="block text-sm font-semibold text-[var(--admin-text)]">
       {label}
       <input
         name={name}
         defaultValue={defaultValue ?? ""}
         placeholder={placeholder}
         required={required}
-        className={fieldClass}
+ className={fieldClass}
       />
     </label>
   );
@@ -127,14 +127,14 @@ export function TextAreaField({
   rows?: number;
 }) {
   return (
-    <label className="block text-sm font-semibold text-emerald-950 dark:text-white">
+ <label className="block text-sm font-semibold text-[var(--admin-text)]">
       {label}
       <textarea
         name={name}
         rows={rows}
         defaultValue={defaultValue ?? ""}
         placeholder={placeholder}
-        className={fieldClass}
+ className={fieldClass}
       />
     </label>
   );
@@ -150,14 +150,14 @@ export function ToggleField({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-emerald-950 dark:text-white">
+ <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--admin-text)]">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="peer sr-only"
+ className="peer sr-only"
       />
-      <span className="relative h-6 w-11 shrink-0 rounded-full bg-emerald-950/15 transition peer-checked:bg-lime-500 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
+ <span className="relative h-6 w-11 shrink-0 rounded-full bg-[var(--admin-divider)] transition peer-checked:bg-lime-500 after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5" />
       {label}
     </label>
   );
@@ -166,7 +166,7 @@ export function ToggleField({
 export function StatusPill({ published }: { published: boolean }) {
   return (
     <span
-      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+ className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
         published
           ? "bg-lime-100 text-lime-800"
           : "bg-amber-100 text-amber-800"

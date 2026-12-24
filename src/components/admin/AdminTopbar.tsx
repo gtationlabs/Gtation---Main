@@ -71,35 +71,35 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-emerald-950/40 p-4 pt-[12vh] backdrop-blur-sm"
+ className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[12vh] backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-[24px] border border-white/70 bg-white/90 p-3 shadow-2xl backdrop-blur-2xl"
+ className="w-full max-w-lg rounded-[24px] border border-white/70 bg-[var(--admin-card-solid)] p-3 shadow-2xl backdrop-blur-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center gap-2 px-2">
-          <Search className="h-5 w-5 text-emerald-950/40" />
+ <div className="flex items-center gap-2 px-2">
+ <Search className="h-5 w-5 text-[var(--admin-faint)]" />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => event.key === "Escape" && onClose()}
             placeholder="Search admin pages…"
-            className="flex-1 bg-transparent py-2.5 text-base text-emerald-950 outline-none placeholder:text-emerald-950/40"
+ className="flex-1 bg-transparent py-2.5 text-base text-[var(--admin-text)] outline-none placeholder:text-[var(--admin-faint)]"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="text-emerald-950/40 hover:text-emerald-950"
+ className="text-[var(--admin-faint)] hover:text-[var(--admin-text)]"
           >
-            <X className="h-5 w-5" />
+ <X className="h-5 w-5" />
           </button>
         </div>
-        <ul className="mt-2 max-h-80 overflow-y-auto">
+ <ul className="mt-2 max-h-80 overflow-y-auto">
           {results.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-emerald-950/50">
+ <li className="px-3 py-6 text-center text-sm text-[var(--admin-faint)]">
               No page matches “{query}”.
             </li>
           ) : (
@@ -108,9 +108,9 @@ function SearchDialog({ open, onClose }: { open: boolean; onClose: () => void })
                 <Link
                   href={target.href}
                   onClick={onClose}
-                  className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-emerald-950 transition hover:bg-lime-100/70"
+ className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-[var(--admin-text)] transition hover:bg-lime-100/70"
                 >
-                  <target.icon className="h-4.5 w-4.5 text-teal-700" />
+ <target.icon className="h-4.5 w-4.5 text-teal-700" />
                   {target.label}
                 </Link>
               </li>
@@ -141,28 +141,28 @@ function ThemeToggle() {
   }
 
   return (
-    <span className="flex items-center gap-1 rounded-full border border-white/70 bg-white/60 p-1 backdrop-blur-xl dark:border-white/10 dark:bg-white/10">
+ <span className="flex items-center gap-1 rounded-full border border-[var(--admin-border)] bg-[var(--admin-chip)] p-1 backdrop-blur-xl ">
       <button
         type="button"
         onClick={() => apply("light")}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
+ className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
           theme === "light"
-            ? "bg-white font-medium text-emerald-950 shadow-sm"
-            : "text-emerald-950/50 hover:text-emerald-950 dark:text-white/50 dark:hover:text-white"
+            ? "bg-[var(--admin-card-solid)] font-medium text-[var(--admin-text)] shadow-sm dark:bg-lime-400 dark:text-[#0b2e2a]"
+            : "text-[var(--admin-faint)] hover:text-[var(--admin-text)]/50 dark:hover:text-white"
         }`}
       >
-        <Sun className="h-4 w-4 text-amber-500" /> Light
+ <Sun className="h-4 w-4 text-amber-500" /> Light
       </button>
       <button
         type="button"
         onClick={() => apply("dark")}
-        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
+ className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm transition ${
           theme === "dark"
-            ? "bg-white font-medium text-emerald-950 shadow-sm"
-            : "text-emerald-950/50 hover:text-emerald-950 dark:text-white/50 dark:hover:text-white"
+            ? "bg-[var(--admin-card-solid)] font-medium text-[var(--admin-text)] shadow-sm dark:bg-lime-400 dark:text-[#0b2e2a]"
+            : "text-[var(--admin-faint)] hover:text-[var(--admin-text)]/50 dark:hover:text-white"
         }`}
       >
-        <Moon className="h-4 w-4" /> Dark
+ <Moon className="h-4 w-4" /> Dark
       </button>
     </span>
   );
@@ -181,9 +181,9 @@ function PublishButton() {
         setState("done");
         setTimeout(() => setState("idle"), 2500);
       }}
-      className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
+ className="flex items-center gap-1.5 rounded-full bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0b2e2a] shadow-lg shadow-lime-400/40 transition hover:bg-lime-300"
     >
-      {state === "done" ? <Check className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
+ {state === "done" ? <Check className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" />}
       {state === "done" ? "Saved to database" : "Publish"}
     </button>
   );
@@ -211,24 +211,24 @@ export function AdminTopbar({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+ <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-emerald-950 dark:text-white">
+ <h1 className="text-3xl font-extrabold text-[var(--admin-text)]">
             {title}
           </h1>
-          <p className="mt-1 text-sm text-emerald-950/60 dark:text-white/60">
+ <p className="mt-1 text-sm text-[var(--admin-muted)]">
             {subtitle}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+ <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="hidden items-center gap-2 rounded-full border border-white/70 bg-white/60 px-4 py-2 text-sm text-emerald-950/50 backdrop-blur-xl transition hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-white/50 md:flex"
+ className="hidden items-center gap-2 rounded-full border border-[var(--admin-border)] bg-[var(--admin-chip)] px-4 py-2 text-sm text-[var(--admin-faint)] backdrop-blur-xl transition hover:bg-[var(--admin-hover)] text-[var(--admin-faint)] md:flex"
           >
-            <Search className="h-4 w-4" />
+ <Search className="h-4 w-4" />
             Search…
-            <kbd className="rounded-md bg-emerald-950/5 px-1.5 py-0.5 text-[11px] dark:bg-white/10">
+ <kbd className="rounded-md bg-[var(--admin-divider)] px-1.5 py-0.5 text-[11px] ">
               Ctrl K
             </kbd>
           </button>

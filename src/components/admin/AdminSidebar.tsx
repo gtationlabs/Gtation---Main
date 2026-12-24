@@ -83,8 +83,8 @@ export function AdminSidebar({
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] w-[254px] shrink-0 flex-col rounded-[28px] border border-white/70 bg-white/55 p-4 shadow-xl backdrop-blur-2xl dark:border-white/10 dark:bg-white/5">
-      <div className="rounded-3xl bg-gradient-to-br from-[#06231f] to-[#14532d] px-5 py-4">
+ <aside className="sticky top-5 flex h-[calc(100vh-2.5rem)] w-[254px] shrink-0 flex-col rounded-[28px] border border-[var(--admin-border)] bg-[var(--admin-card)] p-4 shadow-xl backdrop-blur-2xl ">
+ <div className="rounded-3xl bg-gradient-to-br from-[#06231f] to-[#14532d] px-5 py-4">
         <Image
           src="/brand/gtation-logo-white.svg"
           alt="GTATION"
@@ -92,18 +92,18 @@ export function AdminSidebar({
           height={36}
           priority
         />
-        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-lime-300/90">
+ <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-lime-300/90">
           Admin Panel
         </p>
       </div>
 
-      <nav className="mt-2 flex-1 overflow-y-auto">
+ <nav className="mt-2 flex-1 overflow-y-auto">
         {GROUPS.map((group) => (
-          <div key={group.label} className="mt-4">
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-950/40 dark:text-white/40">
+ <div key={group.label} className="mt-4">
+ <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--admin-faint)]">
               {group.label}
             </p>
-            <ul className="mt-1.5 flex flex-col gap-0.5">
+ <ul className="mt-1.5 flex flex-col gap-0.5">
               {group.items.map((item) => {
                 const active =
                   item.href === "/admin"
@@ -113,16 +113,16 @@ export function AdminSidebar({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
+ className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
                         active
-                          ? "bg-white font-semibold text-emerald-950 shadow-sm dark:bg-white/10 dark:text-white"
-                          : "font-medium text-emerald-950/70 hover:bg-white/60 hover:text-emerald-950 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white"
+                          ? "bg-[var(--admin-active)] font-semibold text-[var(--admin-text)] shadow-sm"
+                          : "font-medium text-[var(--admin-muted)] hover:bg-[var(--admin-chip)] hover:text-[var(--admin-text)]/60 dark:hover:bg-[var(--admin-hover)] dark:hover:text-white"
                       }`}
                     >
-                      <item.icon className="h-4.5 w-4.5 shrink-0" />
-                      <span className="flex-1">{item.label}</span>
+ <item.icon className="h-4.5 w-4.5 shrink-0" />
+ <span className="flex-1">{item.label}</span>
                       {item.href === "/admin/leads" && newLeads > 0 ? (
-                        <span className="rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-bold text-[#0b2e2a]">
+ <span className="rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-bold text-[#0b2e2a]">
                           {newLeads}
                         </span>
                       ) : null}
@@ -135,15 +135,15 @@ export function AdminSidebar({
         ))}
       </nav>
 
-      <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/70 bg-white/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">
+ <div className="mt-3 flex items-center gap-3 rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-card)] px-3 py-2.5 ">
+ <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">
           {initials(userName)}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-emerald-950 dark:text-white">
+ <span className="min-w-0 flex-1">
+ <span className="block truncate text-sm font-semibold text-[var(--admin-text)]">
             {userName}
           </span>
-          <span className="block text-xs capitalize text-emerald-950/50 dark:text-white/50">
+ <span className="block text-xs capitalize text-[var(--admin-faint)]">
             {userRole.toLowerCase()}
           </span>
         </span>
@@ -151,9 +151,9 @@ export function AdminSidebar({
           <button
             type="submit"
             aria-label="Sign out"
-            className="text-emerald-950/40 transition hover:text-emerald-950"
+ className="text-[var(--admin-faint)] transition hover:text-[var(--admin-text)]"
           >
-            <LogOut className="h-4.5 w-4.5" />
+ <LogOut className="h-4.5 w-4.5" />
           </button>
         </form>
       </div>
