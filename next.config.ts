@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
   // Put <title>/<meta> in <head> for every visitor, not only known bots (metadata here is cheap).
   htmlLimitedBots: /.*/,
   poweredByHeader: false,
+  // Media uploads land in Supabase Storage; allow next/image to
+  // optimise those public URLs.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
+  },
   // Files read with fs at request time must be traced into the server bundle.
   outputFileTracingIncludes: {
     "/**/opengraph-image*": ["./src/assets/og/**"],
