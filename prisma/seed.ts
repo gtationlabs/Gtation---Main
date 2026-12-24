@@ -172,8 +172,11 @@ async function seedContent() {
   const postFiles = (await readdir(postsDir)).filter((f) => f.endsWith(".mdx"));
   for (const file of postFiles) {
     const raw = await readFile(path.join(postsDir, file), "utf8");
-    const match = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-    if (!match) continue;
+    const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+    if (!match) {
+      console.log(`Blog post skipped (no frontmatter): ${file}`);
+      continue;
+    }
     const frontmatter = match[1];
     const content = match[2].trim();
     const field = (name: string) =>
@@ -201,7 +204,7 @@ async function seedContent() {
       create: { slug, ...data },
     });
   }
-  console.log(`Blog posts: ${postFiles.length}`);
+  console.log(`Blog posts in database: ${await db.blogPost.count()}`);
 
   await db.siteSetting.upsert({
     where: { key: "site" },
