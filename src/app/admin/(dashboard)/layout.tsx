@@ -15,7 +15,7 @@ export default async function AdminDashboardLayout({
   const newLeads = await db.lead.count({ where: { status: "NEW" } });
 
   return (
- <div className="relative min-h-screen overflow-hidden bg-[var(--admin-bg)]">
+ <div className="relative min-h-screen overflow-x-clip bg-[var(--admin-bg)]">
  <div aria-hidden className="pointer-events-none absolute -left-44 -top-64 h-[640px] w-[760px] rounded-full bg-teal-300/40 dark:bg-teal-500/15 blur-3xl" />
  <div aria-hidden className="pointer-events-none absolute -right-56 -top-72 h-[680px] w-[820px] rounded-full bg-lime-300/40 dark:bg-lime-500/10 blur-3xl" />
  <div aria-hidden className="pointer-events-none absolute -bottom-80 left-1/3 h-[700px] w-[900px] rounded-full bg-emerald-200/50 dark:bg-emerald-500/10 blur-3xl" />
